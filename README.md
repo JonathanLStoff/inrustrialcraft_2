@@ -30,6 +30,12 @@ make hooks-cargo MOD=inrustrialcraft_2 ARGS="test"
 python scripts/package_hooks.py inrustrialcraft_2
 ```
 
+## Contributors
+
+- **Jonathan Stoff** ([@JonathanLStoff](https://github.com/JonathanLStoff))
+
+Built as part of [`JonathanLStoff/rekkit`](https://github.com/JonathanLStoff/rekkit). See [CONTRIBUTORS.md](CONTRIBUTORS.md) for full credits.
+
 ## License
 
 Distributed under `MIT`. See [LICENSE](LICENSE).

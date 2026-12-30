@@ -17,5 +17,5 @@ Clean-room Rust implementation for the Horizon engine inspired by classic **Indu
 - Server + client mod (`side = "both"`); all machines, energy networks, and powered gear run where the host installs the mod.
 - No file I/O, no network access, no subprocesses, and no `unsafe` code.
 """
-authors = ["Rekkit Contributors"]
+authors = ["Jonathan Stoff (@JonathanLStoff)", "Rekkit Contributors"]
 license = "MIT"
