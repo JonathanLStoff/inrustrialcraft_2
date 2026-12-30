@@ -1,0 +1,13 @@
+{
+  "template": "minecraft:white_carpet",
+  "properties": {
+    "hardness": 1.6,
+    "explosion_resistance": 1.6,
+    "sounds": "minecraft:white_wool",
+    "requires_tool": false
+  },
+  "item": true,
+  "collision_shapes": {
+    "default": []
+  }
+}
