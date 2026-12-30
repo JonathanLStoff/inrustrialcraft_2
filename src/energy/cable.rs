@@ -1,5 +1,3 @@
-//! `TileEntityCable`: the thirteen cables, their colour and foam.
-
 use rekkit_core::frequency::DyeColor;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -19,16 +17,15 @@ pub enum Kind {
     Splitter,
 }
 
-/// What a cable does to the packets in it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Numbers {
-    /// EU lost a block.
+
     pub loss: f64,
-    /// Its width, in sixteenths of a block.
+
     pub thickness: u8,
-    /// A bigger packet shocks who stands near.
+
     pub insulation: i32,
-    /// A packet this big melts it.
+
     pub melts_at: i32,
 }
 
@@ -49,7 +46,6 @@ impl Kind {
         Self::Splitter,
     ];
 
-    /// The block's name, without the mod's.
     pub const fn name(self) -> &'static str {
         match self {
             Self::Copper => "insulated_copper_cable",
@@ -74,7 +70,7 @@ impl Kind {
     }
 
     pub const fn numbers(self) -> Numbers {
-        /// More than any packet.
+
         const SAFE: i32 = 9001;
         let (loss, thickness, insulation, melts_at) = match self {
             Self::Copper => (0.2, 6, 32, 33),
@@ -98,7 +94,6 @@ impl Kind {
         }
     }
 
-    /// `tryAddInsulation`: what one more rubber makes of it.
     pub const fn insulated(self) -> Option<Self> {
         Some(match self {
             Self::BareCopper => Self::Copper,
@@ -111,7 +106,6 @@ impl Kind {
         })
     }
 
-    /// `tryRemoveInsulation`: what the cutter leaves of it.
     pub const fn stripped(self) -> Option<Self> {
         Some(match self {
             Self::Copper => Self::BareCopper,
@@ -124,7 +118,6 @@ impl Kind {
         })
     }
 
-    /// Whether a painter colours it when no foam covers it (`changeColor`).
     pub const fn takes_paint(self) -> bool {
         !matches!(
             self,
@@ -138,7 +131,6 @@ impl Kind {
     }
 }
 
-/// `canInteractWithCable`: two cables join unless they are painted differently.
 pub fn join(one: Option<DyeColor>, other: Option<DyeColor>) -> bool {
     one.is_none() || other.is_none() || one == other
 }

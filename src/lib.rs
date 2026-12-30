@@ -1,5 +1,3 @@
-//! InrustrialCraft 2's rules without the engine: `hooks/` calls them on the world.
-
 pub mod barrel;
 pub mod blast;
 pub mod crops;

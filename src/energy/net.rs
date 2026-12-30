@@ -1,5 +1,3 @@
-//! `EnergyNet`: which machines a source reaches, and how it shares its packets out.
-
 use super::cable::{join, Kind};
 use rekkit_core::frequency::DyeColor;
 use rekkit_core::side::Direction;
@@ -7,32 +5,29 @@ use std::collections::{HashMap, HashSet, VecDeque};
 
 pub type Pos = [i32; 3];
 
-/// A cable in the world, that is in the net (a powered splitter is not).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Cable {
     pub kind: Kind,
     pub color: Option<DyeColor>,
 }
 
-/// What the net finds at a place.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tile {
     Cable(Cable),
-    /// It takes energy through the side it was asked for.
+
     Sink,
     Other,
 }
 
 pub trait World {
-    /// What is at `pos`, come to through its `side`.
+
     fn tile(&mut self, pos: Pos, side: Direction) -> Tile;
 }
 
-/// The cheapest way from a source to one machine.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Path {
     pub sink: Pos,
-    /// The machine's side that the energy comes in by.
+
     pub side: Direction,
     pub loss: f64,
     pub cables: Vec<(Pos, Kind)>,
@@ -47,19 +42,15 @@ impl Path {
             .unwrap_or(i32::MAX)
     }
 
-    /// Whether `packet` shocks who stands by the way.
     pub fn shocks(&self, packet: i32) -> bool {
         packet > self.least(|kind| kind.numbers().insulation)
     }
 
-    /// The cables that `packet` melts.
     pub fn melted(&self, packet: i32) -> impl Iterator<Item = Pos> + '_ {
         let melts = move |&&(_, kind): &&(Pos, Kind)| packet >= kind.numbers().melts_at;
         self.cables.iter().filter(melts).map(|&(pos, _)| pos)
     }
 
-    /// The energy that `packet` puts through an entity whose box is `low` to `high`: the worst of
-    /// the cables within a block of it.
     pub fn shock(&self, packet: i32, low: [f64; 3], high: [f64; 3]) -> i32 {
         let near = |pos: Pos| {
             (0..3).all(|i| high[i] > f64::from(pos[i] - 1) && low[i] < f64::from(pos[i] + 2))
@@ -69,7 +60,6 @@ impl Path {
             .fold(0, i32::max)
     }
 
-    /// The box in which entities may be shocked.
     pub fn reach(&self) -> Option<(Pos, Pos)> {
         let &(first, _) = self.cables.first()?;
         let grown = self
@@ -85,7 +75,6 @@ impl Path {
     }
 }
 
-/// The hearts' halves that so much energy costs (`EnergyNet.onTick`).
 pub const fn shock_damage(energy: i32) -> i32 {
     (energy + 63) / 64
 }
@@ -97,14 +86,12 @@ pub fn next(pos: Pos, side: Direction) -> Pos {
 
 #[derive(Clone, Copy)]
 struct Seen {
-    /// The side it was come to by, which points back.
+
     side: Direction,
     loss: f64,
     cable: Option<Cable>,
 }
 
-/// `discover`: every machine that a source at `from`, giving energy out of `sides`, reaches with
-/// some of a packet of `packet` left.
 pub fn discover(world: &mut dyn World, from: Pos, sides: &[Direction], packet: i32) -> Vec<Path> {
     let mut seen: HashMap<Pos, Seen> = HashMap::new();
     let mut sinks = Vec::new();
@@ -170,24 +157,21 @@ pub fn discover(world: &mut dyn World, from: Pos, sides: &[Direction], packet: i
     sinks.iter().filter_map(path).collect()
 }
 
-/// The machines at the ends of the paths.
 pub trait Sinks {
-    /// How much more it wants.
+
     fn demand(&mut self, path: &Path) -> i32;
-    /// Gives it a packet; what it leaves comes back.
+
     fn inject(&mut self, path: &Path, packet: i32) -> i32;
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Sent {
-    /// What the source keeps of its packet.
+
     pub left: i32,
-    /// The paths that carried energy, by their place in the list, and how much came out of each.
+
     pub carried: Vec<(usize, i32)>,
 }
 
-/// `emitEnergyFrom`: shares `packet` between the machines that want energy, the nearer the more.
-/// Only whole EU are lost on the way. `below(n)` is a random number under `n`.
 pub fn emit(
     paths: &[Path],
     packet: i32,
@@ -201,7 +185,7 @@ pub fn emit(
     for i in (1..wanting.len()).rev() {
         wanting.swap(i, below(i + 1).min(i));
     }
-    // A share is at least one EU.
+
     wanting.truncate(usize::try_from(packet).unwrap_or(0));
     let mut carried = vec![0; paths.len()];
     while !wanting.is_empty() && left > 0 {
@@ -210,7 +194,7 @@ pub fn emit(
         for &i in &wanting {
             let path = &paths[i];
             let share = f64::from(left) / weights / path.loss;
-            // Rounded first, so that a share such as 31.9999999 is 32.
+
             let share = ((share * 1e5).round() / 1e5) as i32;
             let given = share - path.loss as i32;
             if given <= 0 {
@@ -221,7 +205,7 @@ pub fn emit(
             if refused == 0 && sinks.demand(path) > 0 {
                 again.push(i);
             }
-            // What the way loses is gone even when all of it is refused.
+
             used += share - refused;
             carried[i] += given - refused;
         }

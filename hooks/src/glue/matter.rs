@@ -1,6 +1,3 @@
-//! The Mass Fabricator (`TileEntityMatter`: EU into UU-matter, scrap amplifiers) and the
-//! Electrolyzer (`TileEntityElectrolyzer`: moves EU in and out of the electric block beside it).
-
 use super::furnaces::{add_to, consume_one, fits, id_at, item_at};
 use super::{eu, kit};
 use ic2::energy::storage::Kind as Storage;
@@ -16,12 +13,12 @@ use rekkit_hooks::{Entity, Game, machine};
 const UU_MATTER: &str = "inrustrialcraft_2:uu_matter";
 const WATER: &str = "inrustrialcraft_2:water_cell";
 const ELECTROLYZED: &str = "inrustrialcraft_2:electrolyzed_water_cell";
-/// Scrap amplifiers and the scrap each gives (`amplifiers`).
+
 const AMPLIFIERS: [(&str, i32); 2] = [
     ("inrustrialcraft_2:scrap", 5_000),
     ("inrustrialcraft_2:scrap_box", 45_000),
 ];
-/// The blocks an electrolyzer looks at for its neighbour: below, above, -x, +x, -z, +z.
+
 const NEIGHBOURS: [[i32; 3]; 6] = [
     [0, -1, 0],
     [0, 1, 0],
@@ -30,10 +27,9 @@ const NEIGHBOURS: [[i32; 3]; 6] = [
     [0, 0, -1],
     [0, 0, 1],
 ];
-/// The saved EU at the end of the last tick, to tell what the net put in since.
+
 const SAVED: &str = "eu_saved";
 
-/// The energy the net put in since the last tick, from the saved value.
 fn saved(nbt: &Compound) -> i32 {
     match nbt.get(&SAVED.into()) {
         Some(Tag::Int(value)) => *value,
@@ -41,7 +37,6 @@ fn saved(nbt: &Compound) -> i32 {
     }
 }
 
-/// The Mass Fabricator's slots as its work sees them.
 struct FabricatorSlots<'a, 'b> {
     game: &'a mut Game<'b>,
     entity: &'a mut Entity,
@@ -75,8 +70,6 @@ impl FabricatorWork for FabricatorSlots<'_, '_> {
     }
 }
 
-/// `TileEntityMatter#g`. The scrap bonus is applied here: what the net added since the last tick
-/// earns 5 EU a point of the scrap it can use, and the buffer takes nothing while powered.
 fn tick_fabricator(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     let mut state = machine::load::<Fabricator>(&entity.nbt).unwrap_or_default();
     let mut buffer = eu::load(&entity.nbt);
@@ -111,7 +104,6 @@ fn tick_fabricator(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     entity.data = gauges;
 }
 
-/// The Electrolyzer's slots and the neighbour it found this tick.
 struct ElectrolyzerSlots<'a, 'b> {
     game: &'a mut Game<'b>,
     entity: &'a mut Entity,
@@ -121,7 +113,7 @@ struct ElectrolyzerSlots<'a, 'b> {
 
 impl ElectrolyzerWork for ElectrolyzerSlots<'_, '_> {
     fn neighbour(&mut self) -> Option<Neighbour> {
-        // shortcut: searched every tick, not every 16; upgrade if the tick cost shows.
+
         for offset in NEIGHBOURS {
             let at = [0, 1, 2].map(|i| self.pos[i] + offset[i]);
             let Some(kind) = Storage::from_id(&self.game.native_block(at)) else {
@@ -188,11 +180,10 @@ impl ElectrolyzerWork for ElectrolyzerSlots<'_, '_> {
     }
 }
 
-/// `TileEntityElectrolyzer#g`. Its EU is its own buffer, which takes nothing from the net.
 fn tick_electrolyzer(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     let mut state = machine::load::<Electrolyzer>(&entity.nbt).unwrap_or_default();
     let mut buffer = eu::load(&entity.nbt);
-    // The Java has no net intake: no room, and nothing offered is an explosion.
+
     buffer.capacity = buffer.energy;
     buffer.max_in = i32::MAX;
     buffer.over = 0;
@@ -212,7 +203,6 @@ fn tick_electrolyzer(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     entity.data = gauges;
 }
 
-/// The two blocks of this file.
 #[derive(Clone, Copy)]
 enum Matter {
     Fabricator,

@@ -1,7 +1,3 @@
-//! The cropnalyzer (`HandHeldCropnalyzer`): a right click on a crop tells its scan to the player;
-//! one in the air opens its three slots, where a seed is scanned a level at a time with the EU of
-//! a battery.
-
 use super::{crops, kit};
 use ic2::crops::{cards, seeds};
 use ic2::energy::electric_item;
@@ -12,11 +8,11 @@ use rekkit_hooks::page::Page;
 const ANALYZER: &str = "inrustrialcraft_2:cropnalyzer";
 const TITLE: &str = "Cropnalyzer";
 const SLOTS: usize = 3;
-/// The slots (`ContainerCropnalyzer`): the seed, what was scanned, the battery.
+
 const SEED: usize = 0;
 const DONE: usize = 1;
 const BATTERY: usize = 2;
-/// The tier of battery it takes EU from.
+
 const TIER: i32 = 2;
 
 pub fn register(r: &mut dyn Registrar) {
@@ -30,7 +26,6 @@ pub fn register(r: &mut dyn Registrar) {
 
 struct Analyzer;
 
-/// The crop's own click comes before the item's: this comes before both.
 struct AnalyzerFirst;
 
 #[mod_api::horizon_part]
@@ -87,8 +82,6 @@ impl ItemPart for Analyzer {
     }
 }
 
-/// `tickCallback`: a seed goes to the second slot a level wiser, for the EU of that level; one that
-/// has nothing left to tell goes there as it is.
 fn scan(
     host: &dyn Host,
     mut seed: ItemStack,
@@ -136,7 +129,6 @@ impl MenuPart for Analyzer {
         }
     }
 
-    /// The original shows only the hotbar; the whole inventory begins where that was.
     fn menu_screen(&self, _: &dyn ClientHost, _: &mut MenuScreenEvent<'_>) -> Option<Screen> {
         Some(Screen {
             width: kit::SIZE[0],
@@ -150,7 +142,7 @@ impl MenuPart for Analyzer {
     }
 
     fn menu_screen_draw(&self, host: &dyn ClientHost, event: &mut MenuScreenDrawEvent<'_>) {
-        // The whole menu: the seed slots, the text and the inventory below them (`menu_screen`'s height).
+
         let size = [kit::SIZE[0], kit::SIZE[1] + 58.0];
         let mut page = Page::new(
             event.draw,
@@ -163,7 +155,7 @@ impl MenuPart for Analyzer {
         let Some(seed) = menu.and_then(|menu| menu.slot(host, DONE)).flatten() else {
             return;
         };
-        // A dark display under the light text; the title above stays on the panel.
+
         page.fill([4.0, 30.0, 168.0, 110.0], 0xFF_1E232A);
         const WHITE: u32 = 0xFF_FFFF;
         let known = crops::seed_of(&seed);

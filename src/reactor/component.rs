@@ -1,14 +1,9 @@
-//! The reactor components (IC2 ItemReactor* classes): constructor numbers from a const table
-//! and each component's rules. Each function names the Java method it follows.
-
 use serde::{Deserialize, Serialize};
 
 use super::{neighbours, Grid, Reactor};
 
-/// Prefix of every IC2 item id.
 const PREFIX: &str = "inrustrialcraft_2:";
 
-/// Reactor items, plus the two uranium cells a reactor turns spent cells into.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Kind {
     UraniumSingle,
@@ -35,38 +30,37 @@ pub enum Kind {
     ReflectorThick,
     Condensator,
     CondensatorLap,
-    /// Not a component: a re-enriched cell, which a reactor holds without rules.
+
     ReEnriched,
-    /// Not a component: a near-depleted cell, which a reactor holds without rules.
+
     NearDepleted,
 }
 
-/// The numbers a component is built with (IC2.java [694-747]); fields a kind does not use stay 0.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Numbers {
-    /// Uranium: numberOfCells.
+
     pub cells: i32,
-    /// Storing cells, switches and vents: heatStorage.
+
     pub heat_storage: i32,
-    /// Durability (ItemGradual), or maxDmg of reflectors and condensators.
+
     pub max_damage: i32,
-    /// Plating: maxHeatAdd.
+
     pub max_heat_add: i32,
-    /// Plating: effectModifier.
+
     pub effect: f32,
-    /// Heat switch: switchSide, the most moved to each neighbour per cycle.
+
     pub switch_side: i32,
-    /// Heat switch: switchReactor, the most moved to the reactor per cycle.
+
     pub switch_reactor: i32,
-    /// Vent: selfVent, the cooling of the vent itself per cycle.
+
     pub vent_self: i32,
-    /// Vent: reactorVent, the most drained from the reactor per cycle.
+
     pub vent_reactor: i32,
-    /// Vent spread: sideVent, the cooling of each neighbour per cycle.
+
     pub side_vent: i32,
-    /// Heatpack: maxPer, the heat wanted per cell.
+
     pub max_per: i32,
-    /// Heatpack: heatPer, the heat given per cell per cycle.
+
     pub heat_per: i32,
 }
 
@@ -85,7 +79,6 @@ const NONE: Numbers = Numbers {
     heat_per: 0,
 };
 
-/// Every reactor item: kind, id without the prefix, and constructor numbers.
 const TABLE: [(Kind, &str, Numbers); 26] = [
     (
         Kind::UraniumSingle,
@@ -284,7 +277,7 @@ const TABLE: [(Kind, &str, Numbers); 26] = [
 ];
 
 impl Kind {
-    /// ItemReactor*.from_id: the component for a full item id, if the id is one.
+
     pub fn all() -> impl Iterator<Item = Kind> {
         TABLE.iter().map(|row| row.0)
     }
@@ -294,7 +287,6 @@ impl Kind {
         TABLE.iter().find(|row| row.1 == short).map(|row| row.0)
     }
 
-    /// The item id without the mod prefix.
     pub fn id(self) -> &'static str {
         TABLE
             .iter()
@@ -302,7 +294,6 @@ impl Kind {
             .map_or("", |row| row.1)
     }
 
-    /// The constructor numbers of this kind.
     pub fn numbers(self) -> Numbers {
         TABLE
             .iter()
@@ -310,14 +301,11 @@ impl Kind {
             .map_or(NONE, |row| row.2)
     }
 
-    /// False for the two uranium cells, which are items and not IReactorComponents.
     pub fn is_component(self) -> bool {
         !matches!(self, Kind::ReEnriched | Kind::NearDepleted)
     }
 }
 
-/// One stack in a grid cell. `damage` is the used durability, or the stored heat for storing
-/// cells (the NBT heat); `count` is the stack size (heatpacks and near-depleted cells use it).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Slot {
     pub kind: Kind,
@@ -326,7 +314,7 @@ pub struct Slot {
 }
 
 impl Slot {
-    /// A fresh single stack of `kind`.
+
     pub fn new(kind: Kind) -> Slot {
         Slot {
             kind,
@@ -340,14 +328,12 @@ impl Slot {
     }
 }
 
-/// What a cell becomes after a rule: the stack as it now is (damaged or replaced), or nothing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Next {
     Set(Slot),
     Remove,
 }
 
-/// The result of acceptUraniumPulse: the output it adds and what the cell becomes.
 struct Pulse {
     added_output: i32,
     next: Next,
@@ -368,7 +354,6 @@ fn is_condensator(kind: Kind) -> bool {
     matches!(kind, Kind::Condensator | Kind::CondensatorLap)
 }
 
-/// The kinds that extend ItemReactorHeatStorage: coolant cells, heat switches and vents.
 fn is_storage(kind: Kind) -> bool {
     matches!(
         kind,
@@ -386,7 +371,6 @@ fn is_storage(kind: Kind) -> bool {
     )
 }
 
-/// canStoreHeat(reactor, stack, x, y).
 pub fn can_store_heat(slot: &Slot) -> bool {
     if is_storage(slot.kind) {
         true
@@ -397,7 +381,6 @@ pub fn can_store_heat(slot: &Slot) -> bool {
     }
 }
 
-/// getMaxHeat(reactor, stack, x, y).
 pub fn max_heat(slot: &Slot) -> i32 {
     if is_storage(slot.kind) {
         slot.kind.numbers().heat_storage
@@ -408,7 +391,6 @@ pub fn max_heat(slot: &Slot) -> i32 {
     }
 }
 
-/// getCurrentHeat(reactor, stack, x, y). A condensator reports 0 although it stores heat.
 pub fn current_heat(slot: &Slot) -> i32 {
     if is_storage(slot.kind) {
         slot.damage
@@ -417,7 +399,6 @@ pub fn current_heat(slot: &Slot) -> i32 {
     }
 }
 
-/// influenceExplosion(reactor, stack): a value in (0, 1) multiplies the blast, others are added.
 pub fn influence(slot: &Slot) -> f32 {
     let n = slot.kind.numbers();
     if is_uranium(slot.kind) {
@@ -440,13 +421,10 @@ pub fn influence(slot: &Slot) -> f32 {
     }
 }
 
-/// sumUp(p) [78-86]: 1 + 2 + ... + p.
 fn sum_up(p: i32) -> i32 {
     p * (p + 1) / 2
 }
 
-/// alterHeat(reactor, stack, x, y, heat) on the cell at (x, y): takes `heat` and returns the
-/// leftover. A storing cell that overflows is removed. Empty cells take nothing.
 fn alter_heat(grid: &mut Grid, x: i32, y: i32, heat: i32) -> i32 {
     let slot = match grid.get(x, y) {
         Some(slot) => slot,
@@ -467,8 +445,6 @@ fn alter_heat(grid: &mut Grid, x: i32, y: i32, heat: i32) -> i32 {
     }
 }
 
-/// ItemReactorHeatStorage.alterHeat [41-59]. An overflowing cell is removed and returns
-/// heatStorage - myHeat + 1 (kept as written).
 fn store(slot: Slot, heat: i32, cap: i32) -> (Option<Slot>, i32) {
     let mine = slot.damage + heat;
     if mine > cap {
@@ -480,7 +456,6 @@ fn store(slot: Slot, heat: i32, cap: i32) -> (Option<Slot>, i32) {
     }
 }
 
-/// ItemReactorCondensator.alterHeat [37-46]: absorbs up to maxDmg - 1 - advDmg, returns the rest.
 fn absorb(slot: Slot, heat: i32) -> (Option<Slot>, i32) {
     let mut left = heat;
     let mut can = slot.kind.numbers().max_damage - (slot.damage + 1);
@@ -491,7 +466,6 @@ fn absorb(slot: Slot, heat: i32) -> (Option<Slot>, i32) {
     (Some(slot.with_damage(slot.damage + can)), left)
 }
 
-/// The heat fraction of a cell (checkHeatAcceptor [72-89]): 0 when its max is not positive.
 fn ratio(slot: &Slot) -> f32 {
     let max = max_heat(slot);
     if max <= 0 {
@@ -501,7 +475,6 @@ fn ratio(slot: &Slot) -> f32 {
     }
 }
 
-/// Puts a rule's result into the grid cell.
 fn apply(grid: &mut Grid, x: i32, y: i32, next: Next) {
     match next {
         Next::Set(slot) => grid.set(x, y, Some(slot)),
@@ -509,16 +482,15 @@ fn apply(grid: &mut Grid, x: i32, y: i32, next: Next) {
     }
 }
 
-/// acceptUraniumPulse(...) of the component in `slot`; None when it does not take pulses.
 fn accept_pulse(slot: &Slot, reactor_heat: i32) -> Option<Pulse> {
     if is_uranium(slot.kind) {
-        // [96-99]: one output per pulse, the cell is unchanged.
+
         Some(Pulse {
             added_output: 1,
             next: Next::Set(*slot),
         })
     } else if slot.kind == Kind::IsotopeCell {
-        // [18-27]: myLevel = damage - 1 - heat / 3000; at 0 or below it becomes re-enriched.
+
         let level = slot.damage - 1 - reactor_heat / 3000;
         let next = if level <= 0 {
             Next::Set(Slot::new(Kind::ReEnriched))
@@ -530,7 +502,7 @@ fn accept_pulse(slot: &Slot, reactor_heat: i32) -> Option<Pulse> {
             next,
         })
     } else if is_reflector(slot.kind) {
-        // [17-26]: one output per pulse and one damage; removed when advDmg + 1 >= maxDmg.
+
         let next = if slot.damage + 1 >= slot.kind.numbers().max_damage {
             Next::Remove
         } else {
@@ -545,8 +517,6 @@ fn accept_pulse(slot: &Slot, reactor_heat: i32) -> Option<Pulse> {
     }
 }
 
-/// The pulse at (x, y) with its output, applied to the grid. None when the cell is empty or
-/// does not take pulses.
 fn pulse_at(grid: &mut Grid, x: i32, y: i32, reactor_heat: i32) -> Option<i32> {
     let slot = grid.get(x, y)?;
     let pulse = accept_pulse(&slot, reactor_heat)?;
@@ -554,8 +524,6 @@ fn pulse_at(grid: &mut Grid, x: i32, y: i32, reactor_heat: i32) -> Option<i32> {
     Some(pulse.added_output)
 }
 
-/// The uranium cell's wear after the cycle [341]: at 9999 damage it turns near-depleted with
-/// chance 1/3 (rng(3) == 0) and is removed otherwise; before that it takes one damage.
 fn wear(slot: &Slot, cells: i32, rng: &mut dyn FnMut(u32) -> u32) -> Next {
     if slot.damage >= slot.kind.numbers().max_damage - 1 {
         if rng(3) == 0 {
@@ -572,8 +540,6 @@ fn wear(slot: &Slot, cells: i32, rng: &mut dyn FnMut(u32) -> u32) -> Next {
     }
 }
 
-/// processChamber(reactor, stack, x, y) of the component in cell (x, y), if there is one.
-/// `running` (`produceEnergy`, the redstone) gates the uranium alone: the rest cools without it.
 pub fn process_chamber(
     grid: &mut Grid,
     reactor: &mut Reactor,
@@ -607,7 +573,7 @@ pub fn process_chamber(
         slot.kind,
         Kind::PlatingBasic | Kind::PlatingHeat | Kind::PlatingExplosive
     ) {
-        // [18-21]
+
         reactor.max_heat += n.max_heat_add;
         reactor.heat_effect_modifier *= n.effect;
     } else if slot.kind == Kind::Heatpack {
@@ -615,8 +581,6 @@ pub fn process_chamber(
     }
 }
 
-/// ItemReactorUranium.processChamber [19-69]: pulses for each cell, heat to the storing
-/// neighbours and the rest to the reactor; then the wear once per cycle.
 fn process_uranium(
     grid: &mut Grid,
     reactor: &mut Reactor,
@@ -628,7 +592,7 @@ fn process_uranium(
     let cells = slot.kind.numbers().cells;
     for _ in 0..cells {
         let mut pulses = 1 + cells / 2;
-        // Self pulses: acceptUraniumPulse on this cell, one output each.
+
         reactor.output += pulses;
         for (nx, ny) in neighbours(x, y) {
             if let Some(added) = pulse_at(grid, nx, ny, reactor.heat) {
@@ -655,8 +619,6 @@ fn process_uranium(
     apply(grid, x, y, next);
 }
 
-/// ItemReactorVent.processChamber [16-33]. A drain that overflows its vent skips the self
-/// cooling and the reactor is still lowered (the overflow check cannot pass, as written).
 fn vent(grid: &mut Grid, reactor: &mut Reactor, x: i32, y: i32, slot: Slot) {
     let n = slot.kind.numbers();
     if n.vent_reactor > 0 {
@@ -671,7 +633,6 @@ fn vent(grid: &mut Grid, reactor: &mut Reactor, x: i32, y: i32, slot: Slot) {
     alter_heat(grid, x, y, -n.vent_self);
 }
 
-/// ItemReactorVentSpread.processChamber [17-22] and cool() [24-32].
 fn vent_spread(grid: &mut Grid, x: i32, y: i32, side: i32) {
     for (nx, ny) in neighbours(x, y) {
         if grid.get(nx, ny).is_some_and(|s| can_store_heat(&s)) {
@@ -680,8 +641,6 @@ fn vent_spread(grid: &mut Grid, x: i32, y: i32, side: i32) {
     }
 }
 
-/// ItemReactorHeatSwitch.processChamber [18-70]: levels the heat between this switch, its
-/// storing neighbours and the reactor toward their average fill.
 fn heat_switch(grid: &mut Grid, reactor: &mut Reactor, x: i32, y: i32, slot: Slot) {
     let n = slot.kind.numbers();
     let mut med = ratio(&slot);
@@ -700,7 +659,7 @@ fn heat_switch(grid: &mut Grid, reactor: &mut Reactor, x: i32, y: i32, slot: Slo
         }
     }
     med /= (divisor + listed.len()) as f32;
-    // myHeat is the heat this switch gives away (negative when it takes some).
+
     let mut moved = 0;
     for (nx, ny) in listed {
         let s = match grid.get(nx, ny) {
@@ -721,8 +680,6 @@ fn heat_switch(grid: &mut Grid, reactor: &mut Reactor, x: i32, y: i32, slot: Slo
     alter_heat(grid, x, y, moved);
 }
 
-/// ItemReactorHeatpack.processChamber [18-23] and heat() [25-44]: gives heat to the storing
-/// neighbours, up to maxPer per cell in the stack, while the reactor is below that.
 fn heatpack(grid: &mut Grid, reactor: &Reactor, x: i32, y: i32, slot: Slot) {
     let n = slot.kind.numbers();
     let want = n.max_per * slot.count;

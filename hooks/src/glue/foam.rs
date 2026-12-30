@@ -1,5 +1,3 @@
-//! The CF sprayer (`ItemSprayer`) and construction foam: what it sprays, what the foam becomes.
-
 use super::kit;
 use ic2::energy::cable::Kind;
 use mod_api::*;
@@ -15,17 +13,17 @@ const WALL: &str = "inrustrialcraft_2:construction_foam_wall";
 const FOAMED_CABLE: &str = "inrustrialcraft_2:foamed_cable";
 const SCAFFOLD: &str = "inrustrialcraft_2:scaffold";
 const AIR: &str = "minecraft:air";
-/// The bare copper cable: the only cable the foam takes (`copperCableBlock`).
+
 const COPPER: &str = "uninsulated_copper_cable";
-/// `ItemSprayer#getSprayMass`: how many places one spray covers.
+
 const MASS: usize = 13;
-/// What a spray costs in damage, unless a pellet from the pack pays for it.
+
 const SPRAY_COST: i32 = 100;
-/// The sprayer sprays no further than this damage without a pellet (`itemstack.j() > 1501`).
+
 const REFUSED_ABOVE: u32 = 1501;
-/// `ItemArmorCFPack` max damage: its damage counts the pellets it has spent.
+
 const PELLETS: u32 = 260;
-/// The offsets of the six faces, in the order `directions` indexes them.
+
 const STEPS: [Pos; 6] = [
     [0, -1, 0],
     [0, 1, 0],
@@ -35,7 +33,6 @@ const STEPS: [Pos; 6] = [
     [1, 0, 0],
 ];
 
-/// Foam blocks that may harden, by the random tick they had. Drained in `tick`, which has a server.
 static CHECK: Mutex<Vec<(LevelDimension, Pos)>> = Mutex::new(Vec::new());
 
 pub fn register(r: &mut dyn Registrar) {
@@ -47,7 +44,6 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// Foam hardens (`BlockFoam`, and the foam round a cable: `TileEntityCable`): the random tick queues it, `tick` rolls the light.
 pub fn tick(host: &mut dyn ServerHost) {
     let waiting = CHECK.lock().map(|mut check| std::mem::take(&mut *check));
     for (dimension, pos) in waiting.unwrap_or_default() {
@@ -58,9 +54,9 @@ pub fn tick(host: &mut dyn ServerHost) {
         if !soft(&game, pos) {
             continue;
         }
-        // The light the original reads: the brighter of block and sky light.
+
         let (block, sky) = game.native_light(pos);
-        // The original looks every 500 ticks and a random tick comes every 4096 / 3: so 1000 * 1500 / 4096.
+
         let roll = kit::roll(&mut game, 366);
         if u32::from(block.max(sky)) * 6 >= roll {
             harden(&mut game, pos);
@@ -68,7 +64,6 @@ pub fn tick(host: &mut dyn ServerHost) {
     }
 }
 
-/// Loose foam, or a cable in foam that is still soft.
 fn soft(game: &Game, pos: Pos) -> bool {
     match game.native_block(pos).as_str() {
         FOAM => true,
@@ -98,7 +93,6 @@ impl BlockPart for Foam {
         Flow::Continue
     }
 
-    /// `BlockFoam` and `BlockCable` with sand: soft foam hardens at once, and one sand is used.
     fn use_item_on(
         &self,
         host: &mut dyn ServerHost,
@@ -136,7 +130,7 @@ impl ItemPart for Sprayer {
         let [x, y, z] = event.pos;
         let [dx, dy, dz] = event.face;
         let sprayed = if game.native_block(event.pos) == SCAFFOLD {
-            // On scaffolds the foam goes every way.
+
             spray(&mut game, event.pos, [true; 6], is_scaffold)
         } else {
             let start = [x + dx, y + dy, z + dz];
@@ -152,7 +146,6 @@ impl ItemPart for Sprayer {
     }
 }
 
-/// `ItemArmorCFPack#getCFPellet`: the pack on the chest spends one pellet, if it has one left.
 fn take_pellet(game: &mut Game) -> bool {
     let Some(living) = kit::player(game) else {
         return false;
@@ -178,8 +171,6 @@ fn take_pellet(game: &mut Game) -> bool {
     true
 }
 
-/// `calculateDirectionsFromPlayer`: which of the six faces (down, up, north, south, west, east)
-/// the player sprays at, from their yaw and pitch.
 fn directions([yaw, pitch]: [f32; 2]) -> [bool; 6] {
     let yaw = yaw.rem_euclid(360.0);
     let mut sides = [true; 6];
@@ -198,8 +189,6 @@ fn directions([yaw, pitch]: [f32; 2]) -> [bool; 6] {
     sides
 }
 
-/// `sprayFoam`: from `start`, foam on up to `MASS` places that `takes` it, spreading through the
-/// faces the player sprays at. Nothing changes unless `start` takes foam. A scaffold drops.
 fn spray(
     game: &mut Game,
     start: Pos,
@@ -240,7 +229,6 @@ fn spray(
     true
 }
 
-/// `addAdjacentSpacesOnList`: the faces it may spray at, taken in a random order, join the check.
 fn spread(game: &mut Game, at: Pos, directions: [bool; 6], check: &mut Vec<Pos>) {
     for side in shuffled(game) {
         let next = step(at, side);
@@ -250,7 +238,6 @@ fn spread(game: &mut Game, at: Pos, directions: [bool; 6], check: &mut Vec<Pos>)
     }
 }
 
-/// `generateRngSpread`: sixteen random swaps of the six faces.
 fn shuffled(game: &mut Game) -> [usize; 6] {
     let mut order = [0, 1, 2, 3, 4, 5];
     for _ in 0..16 {
@@ -261,8 +248,6 @@ fn shuffled(game: &mut Game) -> [usize; 6] {
     order
 }
 
-/// `canPlaceBlockAt` of the foam: air or foam already there, or the bare copper cable it foams.
-/// Other replaceable blocks are not counted yet.
 fn takes_foam(game: &Game, at: Pos) -> bool {
     let id = game.native_block(at);
     id == AIR || id == FOAM || Kind::from_id(&id).is_some_and(|kind| kind.name() == COPPER)

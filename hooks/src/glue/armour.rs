@@ -1,7 +1,3 @@
-//! The worn armour's ticks (`#onArmorTickUpdate`) for the player. `ic2::gear::worn` decides; this reads
-//! the four worn pieces once, lets each piece change its own item, and writes back only the slots that
-//! changed. Hits and falls are in `shield.rs`.
-
 use super::motion::{self, Moves};
 use super::{consumables, kit};
 use ic2::gear::worn::{self, Potion, Walk};
@@ -23,18 +19,17 @@ const AIR_CELL: &str = "inrustrialcraft_2:compressed_air_cell";
 const EMPTY_CELL: &str = "inrustrialcraft_2:empty_cell";
 const TIN_CAN: &str = "inrustrialcraft_2:filled_tin_can";
 const EMPTY_TIN: &str = "inrustrialcraft_2:tin_can";
-/// The EU a quantum refill costs (`ItemArmorQuantumSuit`, the same as `worn`'s).
+
 const REFILL_EU: i32 = 1_000;
-/// Food a filled tin can gives (`ItemTinCan`).
+
 const TIN_FOOD: i32 = 2;
 const TIN_SATURATION: f32 = 0.95;
 
-/// What the worn pieces keep for one player between ticks, by the player's entity id.
 #[derive(Default)]
 pub(super) struct Wearer {
     pub moves: Moves,
     pub walk: Walk,
-    /// Where they were a tick ago: the server is not told how fast they go.
+
     pub last: Option<[f64; 3]>,
 }
 
@@ -45,14 +40,12 @@ pub(super) fn wearer<R>(key: u32, f: impl FnOnce(&mut Wearer) -> R) -> R {
     f(all.get_or_insert_default().entry(key).or_default())
 }
 
-/// The worn item in one slot, read once; `dirty` once a piece has changed it.
 pub(super) struct Piece {
     pub id: String,
     pub item: ItemStack,
     pub dirty: bool,
 }
 
-/// The player and their state this tick.
 pub(super) struct Body {
     pub player: PlayerRef,
     pub entity: EntityRef,
@@ -72,7 +65,6 @@ fn piece(host: &dyn Host, living: LivingRef, slot: EquipmentSlot) -> Option<Piec
     })
 }
 
-/// Writes a changed slot back; an unchanged one is not written.
 fn flush(host: &mut dyn ServerHost, living: LivingRef, slot: EquipmentSlot, piece: Option<Piece>) {
     let Some(piece) = piece.filter(|piece| piece.dirty) else {
         return;
@@ -121,7 +113,6 @@ pub(super) fn remove_effect(game: &mut Game, body: &Body, potion: Potion) {
     }
 }
 
-/// The first stack of `id` in the player's inventory, with its slot.
 fn find_slot(game: &Game, body: &Body, id: &str) -> Option<(u32, ItemStack)> {
     let slots = body.player.inventory_slots(&*game.host)?;
     slots
@@ -129,7 +120,6 @@ fn find_slot(game: &Game, body: &Body, id: &str) -> Option<(u32, ItemStack)> {
         .find(|(_, item)| &*item.item().id(&*game.host) == id)
 }
 
-/// Puts `id` (one) into inventory `slot` in place of what was there.
 fn swap_slot(game: &mut Game, body: &Body, slot: u32, id: &str) {
     let Some(stack) = game.engine(&kit::made(id, 1)) else {
         return;
@@ -139,7 +129,6 @@ fn swap_slot(game: &mut Game, body: &Body, slot: u32, id: &str) {
     }
 }
 
-/// The quantum helmet: breath from charge, a filled tin can for food, and the cures.
 fn quantum_helmet(game: &mut Game, body: &Body, head: &mut Piece) {
     let mut charge = kit::charge_of(&head.item);
     let before = charge;
@@ -154,8 +143,7 @@ fn quantum_helmet(game: &mut Game, body: &Body, head: &mut Piece) {
     if worn::quantum_eat(charge, needs_food, can.is_some())
         && let Some((slot, can)) = can
     {
-        // As if eaten (`ItemTinCan#onEaten`): the food, what was canned; the can is used up, and an empty
-        // one goes to the inventory, not into the slot.
+
         body.player.feed(game.host, TIN_FOOD, TIN_SATURATION);
         consumables::canned(game, body.living, consumables::can_kind(&can));
         charge -= REFILL_EU;
@@ -185,7 +173,6 @@ fn quantum_helmet(game: &mut Game, body: &Body, head: &mut Piece) {
     }
 }
 
-/// The scuba (hazmat) helmet: fire resistance in lava, and an air cell refills breath.
 fn scuba(game: &mut Game, body: &Body, complete: bool) {
     let in_lava = body.entity.is_in_lava(&*game.host).unwrap_or(false);
     let breath = body.entity.air_supply(&*game.host).unwrap_or(0);
@@ -210,7 +197,6 @@ fn scuba(game: &mut Game, body: &Body, complete: bool) {
     }
 }
 
-/// Pays for what the jetpack, the leggings and the boots do on the player's client.
 fn moves(
     game: &mut Game,
     body: &Body,
@@ -221,7 +207,7 @@ fn moves(
     let last = wearer(body.key, |w| w.last.replace(body.position));
     let from = last.unwrap_or(body.position);
     let mut motion: [f64; 3] = std::array::from_fn(|axis| body.position[axis] - from[axis]);
-    // The client reads its speed after gravity and drag; a hovering jetpack fires by that speed.
+
     if motion[1] < 0.0 {
         motion[1] = (motion[1] - 0.08) * 0.98;
     }
@@ -261,7 +247,6 @@ fn moves(
     }
 }
 
-/// The worn pieces' tick for the player on the server.
 pub fn tick(host: &mut dyn ServerHost, player: &PlayerRef) {
     let Some(mut game) = Game::new(host) else {
         return;

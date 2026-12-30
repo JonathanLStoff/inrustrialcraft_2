@@ -1,6 +1,3 @@
-//! The teleporter (`TileEntityTeleporter`): it has no buffer; the storage blocks beside it pay for
-//! each body it sends. The rules are in `ic2::field::teleporter`.
-
 use super::fields::FieldWorld;
 use super::{eu, items};
 use ic2::field::teleporter::{Teleporter, Transmitter};
@@ -43,7 +40,6 @@ fn keep(game: &mut Game, link: &Transmitter) {
     });
 }
 
-/// The frequency transmitter (`ItemFrequencyTransmitter`).
 struct TransmitterItem;
 
 #[mod_api::horizon_part]

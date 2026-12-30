@@ -1,6 +1,3 @@
-//! The hand tools that work on the mod's own blocks: the treetap, the insulation cutter and the
-//! painters.
-
 use super::{items, kit, net};
 use ic2::Direction;
 use ic2::energy::cable::Kind;
@@ -14,7 +11,7 @@ const CUTTER: &str = "inrustrialcraft_2:insulation_cutter";
 const RUBBER: &str = "inrustrialcraft_2:rubber";
 const RESIN: &str = "inrustrialcraft_2:sticky_resin";
 const WOOD: &str = "inrustrialcraft_2:rubber_wood";
-/// `ItemTreetapElectric`: EU for a hole.
+
 const EU_PER_TAP: i32 = 50;
 const REFILL: &str = "autoRefill";
 const PAINTER_USES: i32 = 32;
@@ -51,13 +48,11 @@ impl ItemPart for HandTool {
     }
 }
 
-/// `ItemTreetap#attemptExtract`. The hole's side is in the block: `wet` is full of resin
-/// (metadata 2 to 5) and goes `dry` (8 to 11), which gives a last drop or closes, 1 in 5 each.
 fn tap(game: &mut Game, pos: [i32; 3], face: [i32; 3], id: &str) -> bool {
     if game.native_block(pos) != WOOD {
         return false;
     }
-    // The cost and the damage come on any click on rubber wood, hole or not (ItemTreetapElectric#a).
+
     if id == ELECTRIC_TREETAP {
         if !items::spend(game, EU_PER_TAP) {
             return false;
@@ -95,7 +90,6 @@ fn tap(game: &mut Game, pos: [i32; 3], face: [i32; 3], id: &str) -> bool {
     true
 }
 
-/// `ItemToolCutter`: one rubber from the player around the cable.
 fn insulate(game: &mut Game, pos: [i32; 3]) -> bool {
     let Some(kind) = Kind::from_id(&game.native_block(pos)).and_then(Kind::insulated) else {
         return false;
@@ -108,7 +102,6 @@ fn insulate(game: &mut Game, pos: [i32; 3]) -> bool {
     true
 }
 
-/// `cutInsulationFrom`: a left click with the cutter.
 pub fn strip(host: &mut dyn ServerHost, pos: [i32; 3]) -> bool {
     let Some(player) = host.acting_player() else {
         return false;
@@ -131,7 +124,6 @@ pub fn strip(host: &mut dyn ServerHost, pos: [i32; 3]) -> bool {
     true
 }
 
-/// Another cable in the same place, in the same colour if it takes one.
 fn swap(game: &mut Game, pos: [i32; 3], kind: Kind) {
     let color = game.native_block_property(pos, "color");
     game.set_block(pos, &format!("inrustrialcraft_2:{}", kind.name()));
@@ -141,7 +133,6 @@ fn swap(game: &mut Game, pos: [i32; 3], kind: Kind) {
     net::changed();
 }
 
-/// Takes one `item` out of the player's inventory.
 fn take_one(game: &mut Game, item: &str) -> bool {
     for slot in 0..36 {
         if let Some(mut stack) = game.slot(slot).filter(|stack| stack.item == item) {
@@ -153,10 +144,8 @@ fn take_one(game: &mut Game, item: &str) -> bool {
     false
 }
 
-/// `ItemToolPainter`, by the name of its dye.
 struct Painter(&'static str);
 
-/// The one vanilla block it colours is wool.
 fn repainted(id: &str, color: &str) -> Option<String> {
     let new = format!("minecraft:{color}_wool");
     (id.starts_with("minecraft:") && id.ends_with("_wool") && new != id).then_some(new)
@@ -189,7 +178,6 @@ impl ItemPart for Painter {
         game.answer()
     }
 
-    /// The original asks for its mode key; here the player sneaks.
     fn use_item(&self, host: HostSide, event: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
         let HostSide::Server(host) = host else {
             return None;
@@ -209,7 +197,6 @@ impl ItemPart for Painter {
     }
 }
 
-/// The colours by a sheep's `Color`.
 const WOOLS: [&str; 16] = [
     "white",
     "orange",
@@ -229,7 +216,6 @@ const WOOLS: [&str; 16] = [
     "black",
 ];
 
-/// `onEntityInteract`: a painter colours a sheep.
 pub fn paint_sheep(
     host: &mut dyn ServerHost,
     event: &EntityInteractEvent<'_>,
@@ -260,7 +246,7 @@ pub fn paint_sheep(
 }
 
 impl Painter {
-    /// `damagePainter`: the last use takes a dye of its colour, or leaves a painter without one.
+
     fn wear(&self, game: &mut Game, refill: bool) {
         if game.is_creative() {
             return;
@@ -279,12 +265,11 @@ impl Painter {
     }
 }
 
-/// The rubber tree's trunk.
 struct Wood;
 
 #[mod_api::horizon_part]
 impl BlockPart for Wood {
-    /// An empty hole fills again (`BlockRubWood#b`).
+
     fn random_tick(&self, level: &mut dyn LevelWriteHost, event: &mut RandomTickEvent) -> Flow {
         let hole = level.state_property(event.state, "hole");
         let Some(side) = hole.and_then(|hole| hole.strip_prefix("dry_")) else {

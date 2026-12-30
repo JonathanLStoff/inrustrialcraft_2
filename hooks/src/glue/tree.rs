@@ -1,6 +1,3 @@
-//! Rubber trees: the sapling (`BlockRubSapling`), and those that come with the world
-//! (`IC2#generate`, `WorldGenRubTree#a`).
-
 use ic2::tree::{Ground, grow};
 use mod_api::*;
 use rekkit_hooks::Game;
@@ -58,12 +55,10 @@ fn air(id: &str) -> bool {
     )
 }
 
-/// The state a hole gives the wood.
 fn hole(side: Option<&str>) -> String {
     side.map_or("none".to_string(), |side| format!("wet_{side}"))
 }
 
-/// A world that is there already.
 struct Grown<'a> {
     level: &'a mut dyn LevelWriteHost,
     random: LegacyRandom,
@@ -109,10 +104,8 @@ impl Ground for Grown<'_> {
     }
 }
 
-/// The saplings a random tick found without soil: that tick can drop nothing itself.
 static LOOSE: Mutex<Vec<(LevelDimension, [i32; 3])>> = Mutex::new(Vec::new());
 
-/// Breaks the saplings that have no soil, each with its drop (`BlockRubSapling#b`).
 pub fn tick(host: &mut dyn ServerHost) {
     let loose = LOOSE.lock().map(|mut all| std::mem::take(&mut *all));
     for (dimension, pos) in loose.unwrap_or_default() {
@@ -127,7 +120,6 @@ pub fn tick(host: &mut dyn ServerHost) {
     }
 }
 
-/// Whether there is soil under `pos`.
 fn rooted(level: &dyn LevelHost, pos: BlockPos) -> bool {
     let states = level.block_states();
     let below = level.block_state([pos.x, pos.y - 1, pos.z]);
@@ -137,7 +129,7 @@ fn rooted(level: &dyn LevelHost, pos: BlockPos) -> bool {
 struct Sapling(Blocks);
 
 impl Sapling {
-    /// Grows a tree in one of `odds` cases.
+
     fn grow(&self, level: &mut dyn LevelWriteHost, pos: BlockPos, odds: i32) {
         let Some(mut random) = level.random() else {
             return;
@@ -159,7 +151,7 @@ impl Sapling {
 
 #[mod_api::horizon_part]
 impl BlockPart for Sapling {
-    /// In the place of the oak the template would grow. With no soil under it, it falls instead.
+
     fn random_tick(&self, level: &mut dyn LevelWriteHost, event: &mut RandomTickEvent) -> Flow {
         let BlockPos { x, y, z } = event.pos;
         if !rooted(level, event.pos) {
@@ -196,14 +188,12 @@ impl BlockPart for Sapling {
     }
 }
 
-/// The trees of a chunk: so many at least, and a random number more.
 struct Trees {
     blocks: Blocks,
     least: i32,
     more: i32,
 }
 
-/// A chunk that is being made.
 struct New<'a> {
     world: &'a mut dyn FeatureContext,
     blocks: Blocks,
@@ -211,7 +201,7 @@ struct New<'a> {
 
 impl New<'_> {
     fn id(&mut self, pos: [i32; 3]) -> String {
-        // Reading outside the region would end the feature.
+
         if !self.world.ensure_can_write(pos) {
             return String::new();
         }

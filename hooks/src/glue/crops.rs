@@ -1,6 +1,3 @@
-//! The crop block (`TileEntityCrop`): a block entity that holds its `Plant`, ticks it, takes the
-//! player's seeds, fertilizer, weed-ex and crop sticks, and gives back the harvest.
-
 use super::kit;
 use ic2::crops::cards;
 use ic2::crops::plant::{Around, Cell, Click, Entity as Who, Plant, Spread};
@@ -15,14 +12,14 @@ const FERTILIZER: &str = "inrustrialcraft_2:fertilizer";
 const WEED_EX: &str = "inrustrialcraft_2:weed_ex";
 const WATER_CELL: &str = "inrustrialcraft_2:water_cell";
 const HYDRATION: &str = "inrustrialcraft_2:hydration_cell";
-/// The uses of a hydrating cell, each one unit of water.
+
 pub(super) const CELL_WATER: i32 = 10_000;
 const AIR: &str = "minecraft:air";
 const SPRITE: &str = "sprite";
 const EMPTY: &str = "empty";
 const DOUBLED: &str = "doubled";
 const LIT: &str = "lit";
-/// The block offsets of the four neighbours, in `plant::WEST, EAST, NORTH, SOUTH` order.
+
 const SIDES: [[i32; 3]; 4] = [[-1, 0, 0], [1, 0, 0], [0, 0, -1], [0, 0, 1]];
 
 pub fn register(r: &mut dyn Registrar) {
@@ -34,10 +31,8 @@ pub fn register(r: &mut dyn Registrar) {
     r.item_part(bag, SeedBag);
 }
 
-/// Who ran into a crop since its last tick: entity id, and whether it is a player.
 static TOUCHED: Mutex<BTreeMap<[i32; 3], (i32, bool)>> = Mutex::new(BTreeMap::new());
 
-/// The `sprite` state of a crop: its texture number; sticks alone are `empty` or `doubled`.
 fn sprite(plant: &Plant) -> String {
     match plant.card() {
         Some(card) => format!("crop_{:03}", card.sprite_index(plant.size)),
@@ -50,7 +45,6 @@ fn offset(pos: [i32; 3], by: [i32; 3]) -> [i32; 3] {
     [pos[0] + by[0], pos[1] + by[1], pos[2] + by[2]]
 }
 
-/// The crop saved at `pos`; None when there is no crop block entity there.
 pub(super) fn load(game: &mut Game, pos: [i32; 3]) -> Option<Plant> {
     game.native_with_mod_block_entity(pos, |entity| {
         machine::load::<Plant>(&entity.nbt).unwrap_or_default()
@@ -62,7 +56,6 @@ pub(super) fn store(game: &mut Game, pos: [i32; 3], plant: &Plant) {
     show(game, pos, plant);
 }
 
-/// What the crop at `pos` reads around it (`TileEntityCrop.updateState` and its neighbours).
 fn around(game: &mut Game, pos: [i32; 3]) -> Around {
     let (block, sky) = game.native_light(pos);
     let dirt_below = (2..=4)
@@ -92,7 +85,6 @@ fn around(game: &mut Game, pos: [i32; 3]) -> Around {
     }
 }
 
-/// `TileEntityCrop#g`: one tick of the plant, and what it spreads to its neighbours.
 fn tick_crop(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     if game.native_block(offset(pos, [0, -1, 0])) != cards::FARMLAND {
         for item in crumble(game, &mut machine::load(&entity.nbt).unwrap_or_default()) {
@@ -123,7 +115,6 @@ fn tick_crop(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     show(game, pos, &plant);
 }
 
-/// The look of the crop at `pos`; a block that already looks so is left alone.
 fn show(game: &mut Game, pos: [i32; 3], plant: &Plant) {
     let lit = (plant.emitted_light() > 0).to_string();
     for (key, value) in [(SPRITE, sprite(plant)), (LIT, lit)] {
@@ -133,7 +124,6 @@ fn show(game: &mut Game, pos: [i32; 3], plant: &Plant) {
     }
 }
 
-/// `onEntityCollision`: a Venomilia's sting, and trampling, which leaves dirt.
 fn touch(game: &mut Game, pos: [i32; 3], plant: &mut Plant, entity: i32, is_player: bool) {
     let living = u32::try_from(entity)
         .ok()
@@ -166,8 +156,6 @@ fn poison(game: &mut Game, living: LivingRef, ticks: Option<i32>) {
     }
 }
 
-/// What a crop leaves when its block goes: the harvest and seeds, and the second stick. The first
-/// is the block's own drop.
 fn crumble(game: &mut Game, plant: &mut Plant) -> Vec<seeds::Stack> {
     let mut items = {
         let mut rng = |n: u32| kit::roll(game, n);
@@ -190,7 +178,6 @@ fn spread_to(game: &mut Game, pos: [i32; 3], spread: Spread) {
     }
 }
 
-/// The seed a crop seed stack carries (its custom data).
 pub fn seed_of(held: &ItemStack) -> Option<Seed> {
     let data = bridge::custom_data(held);
     let number = |key: &str| data.get(key)?.parse::<i32>().ok();
@@ -214,7 +201,6 @@ pub fn set_seed(item: &mut ItemStack, seed: &Seed) {
     bridge::set_custom_data(item, &data, None);
 }
 
-/// `rightclick` with something in hand; None when it is nothing for a crop, which is then harvested.
 fn use_item(game: &mut Game, pos: [i32; 3], held: &ItemStack, id: &str) -> Option<bool> {
     let mut plant = load(game, pos)?;
     let bare = plant.card.is_none();
@@ -275,7 +261,6 @@ fn use_item(game: &mut Game, pos: [i32; 3], held: &ItemStack, id: &str) -> Optio
     Some(done)
 }
 
-/// `Hooks::left_click_block`: takes the doubled stick back, or picks the crop.
 pub fn left_click(host: &mut dyn ServerHost, pos: [i32; 3]) {
     let Some(player) = host.acting_player() else {
         return;
@@ -289,7 +274,6 @@ pub fn left_click(host: &mut dyn ServerHost, pos: [i32; 3]) {
     }
 }
 
-/// Puts a harvested stack on the ground, with its seed data when it is a crop seed.
 fn drop_stack(game: &mut Game, pos: [i32; 3], stack: &seeds::Stack) {
     let Ok(count) = u32::try_from(stack.count) else {
         return;
@@ -304,7 +288,6 @@ fn drop_stack(game: &mut Game, pos: [i32; 3], stack: &seeds::Stack) {
     game.pop_resource(pos, dropped);
 }
 
-/// A click on the plant itself, with what it drops and its sting.
 fn click(
     game: &mut Game,
     pos: [i32; 3],
@@ -330,12 +313,11 @@ fn click(
     }
 }
 
-/// The seed bag's tooltip: its stats from scan 4 (`ItemCropSeed`).
 struct SeedBag;
 
 #[mod_api::horizon_part]
 impl ItemPart for SeedBag {
-    /// `ItemCropSeed.d`: a scanned bag is named after its crop ("<name> Seeds"); others keep the default.
+
     fn item_name(&self, _: &dyn Host, event: &mut ItemNameEvent<'_>) {
         let Some(seed) = seed_of(event.stack) else {
             return;
@@ -403,7 +385,6 @@ impl BlockPart for CropBlock {
         None
     }
 
-    /// Ripe redwheat (`emitRedstone`).
     fn block_signal(&self, level: &dyn LevelHost, event: &mut BlockSignalEvent) {
         if level.state_property(event.state, LIT) == Some("true") {
             event.signal = 15;

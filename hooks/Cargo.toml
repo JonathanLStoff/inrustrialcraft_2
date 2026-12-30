@@ -1,13 +1,10 @@
-# InrustrialCraft 2's hooks against the checked-out horizon/ submodule (26.4.1). See planning/horizon-26.4.1.md.
 [package]
 name = "rekkit-inrustrialcraft_2-hooks"
 version = "0.1.0"
 edition = "2024"
 publish = false
 authors = ["Jonathan Stoff (@JonathanLStoff)", "Rekkit Contributors"]
-repository = "https://github.com/JonathanLStoff/inrustrialcraft_2"
-
-[lib]
+repository = "https://github.com/JonathanLStoff/inrustrialcraft_2"[lib]
 name = "inrustrialcraft_2_hooks"
 path = "src/lib.rs"
 

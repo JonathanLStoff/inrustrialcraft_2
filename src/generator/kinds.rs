@@ -1,16 +1,11 @@
-//! The per-kind rules: the solar panel's sun, the water mill's flow, the wind mill and the world's wind.
-
 use serde::{Deserialize, Serialize};
 
 use super::{Around, Done, Generator, Kind, Work};
 
-/// `energyGeneratorWater` at its default (percent of the water count).
 const WATER_PERCENT: i32 = 100;
-/// `energyGeneratorWind` at its default (percent of the wind output).
+
 const WIND_PERCENT: i32 = 100;
 
-/// `TileEntitySolarGenerator#isSunVisible`: a sky dimension without the no-sky flag, the sky seen
-/// from the block above, and either a sky biome or no rain and no thunder.
 pub fn sun_visible(
     sky: bool,
     no_sky: bool,
@@ -22,7 +17,6 @@ pub fn sun_visible(
     sky && !no_sky && sees_sky && (sky_biome || (!raining && !thundering))
 }
 
-/// `IC2.windStrength` (`IC2#updateWind` walks it in the overworld).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Wind {
@@ -36,14 +30,13 @@ impl Default for Wind {
 }
 
 impl Wind {
-    /// The first roll: `10 + nextInt(10)` (`IC2.java:896`); the hook passes `below(10)`.
+
     pub fn new(roll: u32) -> Self {
         Self {
             strength: 10 + roll as i32,
         }
     }
 
-    /// `IC2#updateWind`: up one with `upChance` percent, else down one with `downChance`; overworld only.
     pub fn update(&mut self, overworld: bool, below: &mut dyn FnMut(u32) -> u32) {
         if !overworld {
             return;
@@ -65,8 +58,7 @@ impl Wind {
 }
 
 impl Generator {
-    /// `TileEntitySolarGenerator#gainEnergy`: the sun is read every 128 ticks; in the sun the panel
-    /// adds one EU each tick.
+
     pub(super) fn solar_gain(&mut self, now: i32, around: &Around) -> bool {
         if now % 128 == 0 {
             self.sun = around.sun_visible;
@@ -78,8 +70,6 @@ impl Generator {
         true
     }
 
-    /// `flowPower`: the water count (recounted every 128 ticks) adds one hundredth of an EU per
-    /// block per tick; returns the whole EU that has built up.
     pub(super) fn flow_power(&mut self, now: i32, around: &Around) -> i32 {
         if now % 128 == 0 {
             self.water = around.water_blocks;
@@ -93,9 +83,6 @@ impl Generator {
         production
     }
 
-    /// `TileEntityWindGenerator#gainEnergy`: every 128 ticks the output is worked out from the
-    /// wind, the height and the obscured count (rain or thunder scale it, and it can break); every
-    /// tick the output is paid into `carry` and taken in whole EU.
     pub(super) fn wind_gain(
         &mut self,
         now: i32,
@@ -126,7 +113,7 @@ impl Generator {
             self.subproduction = self.subproduction * f64::from(WIND_PERCENT) / 100.0;
         }
         self.carry += self.subproduction;
-        // Java's `(short) substorage`: truncate, then wrap to 16 bits.
+
         let production = i32::from(self.carry as i32 as i16);
         self.rate = Some(production);
         if self.energy + production >= Kind::WindMill.capacity() {

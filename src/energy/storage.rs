@@ -1,12 +1,8 @@
-//! The storage blocks: BatBox, MFE and MFSU (`TileEntityElectricBlock`).
-
 use super::Buffer;
 use serde::{Deserialize, Serialize};
 
-/// Ticks a changed redstone output waits (`redstoneUpdateInhibit` starts at 5).
 const INHIBIT: i32 = 5;
 
-/// The three storage blocks (`TileEntityElectricBatBox`, `...MFE`, `...MFSU`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
     BatBox,
@@ -15,7 +11,7 @@ pub enum Kind {
 }
 
 impl Kind {
-    /// The `tier` argument of `super(tier, output, maxStorage)`.
+
     pub const fn tier(self) -> i32 {
         match self {
             Self::BatBox => 1,
@@ -24,7 +20,6 @@ impl Kind {
         }
     }
 
-    /// The packet per tick (`output`).
     pub const fn output(self) -> i32 {
         match self {
             Self::BatBox => 32,
@@ -33,7 +28,6 @@ impl Kind {
         }
     }
 
-    /// `maxStorage`.
     pub const fn capacity(self) -> i32 {
         match self {
             Self::BatBox => 40_000,
@@ -52,7 +46,6 @@ impl Kind {
     }
 }
 
-/// The redstone behaviour set by the wrench-less network event (`redstoneMode`).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RedstoneMode {
     #[default]
@@ -65,7 +58,7 @@ pub enum RedstoneMode {
 }
 
 impl RedstoneMode {
-    /// `mode = (mode + 1) mod 6`.
+
     pub const fn next(self) -> Self {
         match self {
             Self::Nothing => Self::EmitIfFull,
@@ -77,7 +70,6 @@ impl RedstoneMode {
         }
     }
 
-    /// The English message shown for the mode.
     pub const fn text(self) -> &'static str {
         match self {
             Self::Nothing => "Redstone Behavior: Nothing",
@@ -90,15 +82,14 @@ impl RedstoneMode {
     }
 }
 
-/// The saved state of one storage block.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Storage {
     pub energy: i32,
     pub mode: RedstoneMode,
-    /// `isEmittingRedstone`.
+
     pub emits_redstone: bool,
-    /// Ticks left before a changed redstone output is accepted.
+
     pub inhibit: i32,
 }
 
@@ -114,7 +105,7 @@ impl Default for Storage {
 }
 
 impl Storage {
-    /// What the net sees of it.
+
     pub fn buffer(&self, kind: Kind) -> Buffer {
         Buffer {
             energy: self.energy,
@@ -124,7 +115,6 @@ impl Storage {
         }
     }
 
-    /// The emit gate of a tick (step 3). `powered` is the redstone input.
     pub fn may_emit(&self, kind: Kind, powered: bool) -> bool {
         if self.energy < kind.output() {
             return false;
@@ -136,12 +126,10 @@ impl Storage {
         }
     }
 
-    /// `energy -= output - event.amount`: `consumed` is what the net took.
     pub fn sent(&mut self, consumed: i32) {
         self.energy -= consumed;
     }
 
-    /// The redstone output the mode asks for, before the debounce.
     fn wants_redstone(&self, kind: Kind) -> bool {
         let (energy, output, capacity) = (self.energy, kind.output(), kind.capacity());
         match self.mode {
@@ -154,8 +142,6 @@ impl Storage {
         }
     }
 
-    /// The debounced redstone output of a tick: a new value takes effect after six ticks in a row.
-    /// Returns true when the output changed (`updateRedstone` of `shouldEmitRedstone`).
     pub fn update_redstone(&mut self, kind: Kind) -> bool {
         let wanted = self.wants_redstone(kind);
         if wanted == self.emits_redstone {
@@ -172,7 +158,6 @@ impl Storage {
     }
 }
 
-/// EU of a non-electric fuel item; the caller takes it only when it fits (`energy + v <= maxStorage`).
 pub fn fuel_value(item_id: &str) -> Option<i32> {
     match item_id {
         "minecraft:redstone" => Some(500),

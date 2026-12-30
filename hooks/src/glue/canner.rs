@@ -1,6 +1,3 @@
-//! The Canning Machine (`TileEntityCanner`): cans food, fills fuel cans and jetpacks, presses CF
-//! packs into pellets.
-
 use super::furnaces::{add_to, consume_one, fits, id_at, item_at};
 use super::{eu, kit};
 use ic2::machine::canner::{
@@ -21,14 +18,12 @@ const CF_PACK: &str = "inrustrialcraft_2:cf_backpack";
 const PELLET: &str = "inrustrialcraft_2:cf_pellet";
 const TEXTURE: &str = "inrustrialcraft_2:gui/gui_canner";
 
-/// The food that leaves its bowl.
 const STEW: &str = "minecraft:mushroom_stew";
-/// The hunger a whole cake counts for.
+
 const CAKE: i32 = 12;
-/// The custom data that tells a filled can's kind (`can_kind`).
+
 pub const CAN_KIND: &str = "food";
 
-/// The hunger an item's food component restores; 0 for what is no food.
 fn hunger(game: &Game, item: ItemKey) -> i32 {
     match game.host.item_default_component(item, "minecraft:food") {
         Some(Tag::Compound(food)) => match food.get(&"nutrition".into()) {
@@ -39,14 +34,13 @@ fn hunger(game: &Game, item: ItemKey) -> i32 {
     }
 }
 
-/// The Canning Machine's slots as its work sees them.
 struct CannerSlots<'a, 'b> {
     game: &'a mut Game<'b>,
     entity: &'a mut Entity,
 }
 
 impl CannerSlots<'_, '_> {
-    /// The filled tin cans the food in slot 0 makes; `None` for what is no food.
+
     fn cans(&self) -> Option<Stack> {
         let food = item_at(self.entity, INPUT_SLOT)?.item();
         let id = self.game.item_id(food);
@@ -66,7 +60,6 @@ impl CannerSlots<'_, '_> {
         (count > 0).then_some(Stack { count, ..can })
     }
 
-    /// The fuel can or jetpack the fuel mode makes at the end.
     fn fuel_made(&self, quality: i32) -> Option<ItemStack> {
         let tool = item_at(self.entity, MODE_SLOT).map(|item| self.game.stack(item))?;
         if tool.item == FUEL_CAN {
@@ -83,7 +76,6 @@ impl CannerSlots<'_, '_> {
         }
     }
 
-    /// One input is used up by an operation.
     fn consume_input(&mut self) {
         let stew = id_at(self.game, self.entity, INPUT_SLOT).as_deref() == Some(STEW);
         if let Some(input) = self.entity.items.get_mut(INPUT_SLOT) {
@@ -94,8 +86,6 @@ impl CannerSlots<'_, '_> {
         }
     }
 
-    /// The last step of the fuel mode: the empty can goes and the filled one comes out; a jetpack
-    /// is replaced by one with less damage.
     fn finish_fuel(&mut self, quality: i32) {
         let Some(made) = self.fuel_made(quality) else {
             return;
@@ -112,7 +102,6 @@ impl CannerSlots<'_, '_> {
         }
     }
 
-    /// One pellet step: the CF pack loses 2 damage; spent, it moves to the output.
     fn press(&mut self) {
         let Some(pack) = item_at(self.entity, MODE_SLOT).map(|item| self.game.stack(item)) else {
             return;
@@ -212,7 +201,6 @@ impl CannerWork for CannerSlots<'_, '_> {
     }
 }
 
-/// `TileEntityCanner#g`, with the slots as the work.
 fn tick(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     let mut state = machine::load::<Canner>(&entity.nbt).unwrap_or_default();
     let mut buffer = eu::load(&entity.nbt);

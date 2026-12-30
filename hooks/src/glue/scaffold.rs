@@ -1,6 +1,3 @@
-//! Scaffolds (`BlockScaffold`): they stand as far from a pillar as they are strong, and who pushes
-//! against one climbs it.
-
 use super::{explosives, kit};
 use mod_api::*;
 use rekkit_hooks::Game;
@@ -12,10 +9,10 @@ type Pos = [i32; 3];
 
 struct Kind {
     id: &'static str,
-    /// How far it reaches from a pillar, and from a reinforced one.
+
     standard: i32,
     reinforced: i32,
-    /// What reinforces it.
+
     with: (&'static str, u32),
 }
 
@@ -34,10 +31,8 @@ static KINDS: [Kind; 2] = [
     },
 ];
 
-/// Scaffolds beside which something changed; they are looked at in the next tick (`tickDelay`).
 static CHECK: Mutex<Vec<(LevelDimension, Pos)>> = Mutex::new(Vec::new());
 
-/// Whether this client's player holds the forward key.
 static FORWARD: AtomicBool = AtomicBool::new(false);
 
 pub fn forward_held() -> bool {
@@ -69,7 +64,6 @@ impl Kind {
         game.native_block(pos) == self.id
     }
 
-    /// `isPillar`: scaffolds all the way down to solid ground.
     fn is_pillar(&self, game: &Game, mut pos: Pos) -> bool {
         while self.is_at(game, pos) {
             pos = below(pos);
@@ -77,7 +71,6 @@ impl Kind {
         explosives::solid(game, pos)
     }
 
-    /// `getStrengthFrom`: one less for each step from a pillar, sideways or up. None: it falls.
     fn holds(&self, game: &Game, pos: Pos) -> bool {
         let mut steps = HashMap::from([(pos, 0)]);
         let mut next = VecDeque::from([pos]);
@@ -114,7 +107,6 @@ impl Kind {
     }
 }
 
-/// Where to look for the ground: the place itself may still be free.
 fn below_of(at: Pos, new: Pos) -> Pos {
     if at == new { below(at) } else { at }
 }
@@ -153,8 +145,6 @@ impl BlockPart for Scaffold {
         }
     }
 
-    /// Slides down no faster than 0.15, and climbs while the forward key is down. A player's own
-    /// client moves them, so it is there that this counts.
     fn entity_inside(&self, level: &mut dyn LevelRandomHost, event: &mut EntityInsideEvent<'_>) {
         if event.kind != "minecraft:player" {
             return;
@@ -167,7 +157,7 @@ impl BlockPart for Scaffold {
         if level.is_client_side() && forward_held() {
             y = y.max(0.2);
         }
-        // Writes go with an effect; this one does nothing to who is not cold.
+
         let anchor = InsideEffect::ClearFreeze;
         event.run_before(anchor, EntityWrite::SetMovement([x, y, z]));
         event.run_before(anchor, EntityWrite::ResetFallDistance);
@@ -181,7 +171,6 @@ impl BlockPart for Scaffold {
         Flow::Continue
     }
 
-    /// Sticks or a fence reinforce a pillar; another scaffold goes on top of the column.
     fn use_item_on(
         &self,
         host: &mut dyn ServerHost,

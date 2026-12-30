@@ -1,7 +1,3 @@
-//! The electric machines that work on items (`TileEntityElectricMachine` and its subclasses):
-//! the kinds with their constructor defaults, the slots and the loop sounds. `electric` is the
-//! tick, `upgrades` the overclocker, transformer and storage rates.
-
 pub mod canner;
 pub mod electric;
 pub mod furnaces;
@@ -13,7 +9,6 @@ use std::ops::Range;
 
 use rekkit_core::side::Direction;
 
-/// The five electric machines here, with the defaults of their constructors.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
     ElectricFurnace,
@@ -24,7 +19,7 @@ pub enum Kind {
 }
 
 impl Kind {
-    /// The title (`b()`).
+
     pub const fn name(self) -> &'static str {
         match self {
             Self::ElectricFurnace => "Electric Furnace",
@@ -46,7 +41,6 @@ impl Kind {
         }
     }
 
-    /// `defaultEnergyConsume`: EU per tick (`e` in the constructor).
     pub const fn eu_per_tick(self) -> i32 {
         match self {
             Self::ElectricFurnace => 3,
@@ -55,7 +49,6 @@ impl Kind {
         }
     }
 
-    /// `defaultOperationLength`: ticks per operation.
     pub const fn length(self) -> i32 {
         match self {
             Self::ElectricFurnace => 130,
@@ -64,12 +57,10 @@ impl Kind {
         }
     }
 
-    /// `defaultMaxInput`: the same for all five.
     pub const fn max_in(self) -> i32 {
         32
     }
 
-    /// The loop played while working (`getStartSoundFile`).
     pub const fn start_sound(self) -> &'static str {
         match self {
             Self::ElectricFurnace => "Machines/Electro Furnace/ElectroFurnaceLoop.ogg",
@@ -80,7 +71,6 @@ impl Kind {
         }
     }
 
-    /// Played on an interrupt (`getInterruptSoundFile`); none for the furnace.
     pub const fn interrupt_sound(self) -> Option<&'static str> {
         match self {
             Self::ElectricFurnace => None,
@@ -89,26 +79,22 @@ impl Kind {
     }
 }
 
-/// What the hook plays for the loop (`onNetworkEvent` 0, 1, 2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Sound {
-    /// Event 0: start the loop.
+
     Start,
-    /// Event 1: stop the loop and play the interrupt sound.
+
     Interrupt,
-    /// Event 2: stop the loop.
+
     Finish,
 }
 
-/// Slot indexes: `0` input, `1` charge, `2` output, `3..7` upgrades.
 pub const INPUT: usize = 0;
 pub const POWER: usize = 1;
 pub const OUTPUT: usize = 2;
 pub const UPGRADES: Range<usize> = 3..7;
 pub const SLOT_COUNT: usize = 7;
 
-/// The slot a side reaches (`getStartInventorySide`): input from UP, charge from DOWN,
-/// output from any horizontal side. The upgrade slots are not exposed.
 pub const fn side_slot(side: Direction) -> usize {
     match side {
         Direction::Up => INPUT,

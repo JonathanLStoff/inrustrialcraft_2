@@ -1,6 +1,3 @@
-//! The personal blocks (`ic2/core/block/personal`): the safe, the Trade-O-Mat and the Energy-O-Mat.
-//! Only the owner opens one; the rules are in `ic2::personal`.
-
 use super::{eu, kit, net};
 use ic2::Direction;
 use ic2::personal::{self, Pile};
@@ -12,7 +9,7 @@ use std::collections::BTreeMap;
 use std::sync::Mutex;
 
 const SAFE_SLOTS: usize = 54;
-/// The slots of an inventory that a Trade-O-Mat trades into: a chest has 27, a safe 54.
+
 const BIG: usize = 18;
 const WANT: usize = 0;
 const OFFER: usize = 1;
@@ -21,9 +18,9 @@ const OUTPUT: usize = 3;
 const REFERENCE: usize = 0;
 const PAY: usize = 1;
 const UPGRADE: usize = 2;
-/// The menu carries 16 bits a number, so what its screen shows goes in two.
+
 const HALF: i32 = 10_000;
-/// The price buttons of `GuiEnergyOMatOpen`: where each is, and what it adds.
+
 const BUTTONS: [([f32; 2], i32); 4] = [
     ([112.0, 43.0], -1000),
     ([140.0, 43.0], -100),
@@ -53,7 +50,6 @@ impl Kind {
         }
     }
 
-    /// The slots only the owner may touch.
     fn locked(self) -> &'static [i32] {
         match self {
             Kind::Safe => &[],
@@ -71,7 +67,6 @@ impl Kind {
     }
 }
 
-/// What a personal block keeps between ticks: its owner, and the counters its screen shows.
 #[derive(Serialize, Deserialize)]
 #[serde(default)]
 struct Personal {
@@ -79,7 +74,7 @@ struct Personal {
     trades: i32,
     price: i32,
     paid: i32,
-    /// The buffer of an Energy-O-Mat as its last tick left it: what is above that came in since.
+
     held: i32,
 }
 
@@ -95,19 +90,14 @@ impl Default for Personal {
     }
 }
 
-/// Who has another player's Trade-O-Mat or Energy-O-Mat open, with the slots that are not theirs
-/// to touch (the original's closed screens).
 static GUESTS: Mutex<BTreeMap<u128, &'static [i32]>> = Mutex::new(BTreeMap::new());
 
-/// Any other screen ends the visit.
 pub fn opening(player: u128) {
     if let Ok(mut guests) = GUESTS.lock() {
         guests.remove(&player);
     }
 }
 
-/// Whether a click is one a guest may not make: on the owner's slots, or one that reaches them
-/// from elsewhere (a shift click, gathering with a double click).
 pub fn refuses(event: &ContainerClickEvent<'_>) -> bool {
     const SHIFT: i32 = 1;
     const GATHER: i32 = 6;
@@ -119,8 +109,6 @@ pub fn refuses(event: &ContainerClickEvent<'_>) -> bool {
         .is_some_and(|locked| locked.contains(&event.slot) || matches!(event.mode, SHIFT | GATHER))
 }
 
-/// Whether `player` may take the block at `pos` away; everyone may if it is not a personal one, or
-/// nobody owns it.
 pub fn may_take(game: &mut Game, pos: [i32; 3], player: u128) -> bool {
     let id = game.native_block(pos);
     let name = id.strip_prefix("inrustrialcraft_2:");
@@ -178,7 +166,6 @@ impl BlockPart for PersonalBlock {
         Some(kit::level_toward_player(level, event))
     }
 
-    /// Only the owner opens it; a first user becomes the owner (`canAccess`).
     fn use_without_item(
         &self,
         host: &mut dyn ServerHost,
@@ -274,7 +261,6 @@ impl BlockEntityPart for PersonalBlock {
         i32::try_from(button).ok()
     }
 
-    /// `onNetworkEvent`: the owner moves the price.
     fn menu_button(&self, _: &mut dyn ServerHost, event: &mut MenuButtonEvent<'_>) {
         let button = usize::try_from(event.context.id).ok();
         let (Kind::Energy, Some(&(_, change))) = (self.0, button.and_then(|id| BUTTONS.get(id)))
@@ -322,7 +308,6 @@ fn tick(game: &mut Game, pos: [i32; 3], entity: &mut Entity, kind: Kind) {
     machine::store(&mut entity.nbt, &state);
 }
 
-/// `TileEntityTradeOMat#g`: trades the input for the offer in the first neighbour that has the stock.
 fn trade(game: &mut Game, pos: [i32; 3], entity: &mut Entity, state: &mut Personal) {
     let (Some(want), Some(offer), Some(input)) = (
         seen_at(game, &entity.items, WANT),
@@ -385,8 +370,6 @@ fn trade(game: &mut Game, pos: [i32; 3], entity: &mut Entity, state: &mut Person
     }
 }
 
-/// `TileEntityEnergyOMat#g`: a payment buys energy from the net, which comes in by the front and goes
-/// out on every other side.
 fn energy(game: &mut Game, pos: [i32; 3], entity: &mut Entity, state: &mut Personal) {
     let mut buffer = eu::load(&entity.nbt);
     state.paid = (state.paid - (buffer.energy - state.held).max(0)).max(0);
@@ -430,7 +413,6 @@ fn energy(game: &mut Game, pos: [i32; 3], entity: &mut Entity, state: &mut Perso
     eu::store(&mut entity.nbt, &buffer);
 }
 
-/// The payment goes to the neighbours that take it; what none takes is lost, as in the original.
 fn pay_out(game: &mut Game, pos: [i32; 3], item: &ItemStack, owner: Option<u128>) {
     let mut left = kit::seen(game, item).count;
     for side in Direction::ALL {
@@ -463,14 +445,12 @@ fn upgrades(game: &Game, slot: Option<&ItemStack>, id: &str) -> u32 {
     }
 }
 
-/// `item` with `count` in it, the rest of its own kind and data.
 fn with_count(game: &Game, item: &ItemStack, count: u32) -> Option<ItemStack> {
     let mut stack = game.stack(item);
     stack.count = count;
     game.engine(&stack)
 }
 
-/// The neighbour of `pos` on `side`.
 fn beside(pos: [i32; 3], side: Direction) -> [i32; 3] {
     let [x, y, z] = pos;
     match side {
@@ -483,7 +463,6 @@ fn beside(pos: [i32; 3], side: Direction) -> [i32; 3] {
     }
 }
 
-/// A personal safe takes items only from its owner; any other inventory is open to all.
 fn may_take_from(game: &mut Game, target: [i32; 3], owner: Option<u128>) -> bool {
     if game.native_block(target) != SAFE {
         return true;
@@ -497,7 +476,6 @@ fn may_take_from(game: &mut Game, target: [i32; 3], owner: Option<u128>) -> bool
         == owner
 }
 
-/// Takes up to `amount` of the item `id` out of the slots of `pos`.
 fn take(game: &mut Game, pos: [i32; 3], id: &str, mut amount: u32) {
     for (slot, held) in game.stored(pos).into_iter().enumerate() {
         let Some(item) = held else { continue };
@@ -514,7 +492,6 @@ fn take(game: &mut Game, pos: [i32; 3], id: &str, mut amount: u32) {
     }
 }
 
-/// Puts `amount` of the kind of `like` into the slots of `pos`; returns what did not fit.
 fn put(game: &mut Game, pos: [i32; 3], like: &ItemStack, mut amount: u32) -> u32 {
     let id = game.item_id(like.item());
     let max = kit::seen(game, like).max_stack_size;

@@ -1,6 +1,3 @@
-//! What keeps energy and changes its packets: BatBox, MFE and MFSU (`TileEntityElectricBlock`) and
-//! the transformers (`TileEntityTransformer`).
-
 use super::{eu, kit, net};
 use ic2::Direction;
 use ic2::energy::storage::{self, Storage, fuel_value};
@@ -21,7 +18,7 @@ const TRANSFORMERS: [(&str, transformer::Kind); 3] = [
 ];
 const CHARGE: usize = 0;
 const DISCHARGE: usize = 1;
-/// The menu carries 16 bits a number, so the energy goes in two.
+
 const HALF: i32 = 10_000;
 
 pub fn register(r: &mut dyn Registrar) {
@@ -51,7 +48,6 @@ pub fn takes(slot: usize, id: &str) -> bool {
     }
 }
 
-/// Which sides a transformer takes energy by hangs on its redstone alone.
 fn transformer_at(game: &Game, pos: [i32; 3]) -> Transformer {
     Transformer {
         powered: game.native_neighbor_signal(pos) > 0,
@@ -85,7 +81,7 @@ impl BlockEntityPart for StorageBlock {
     }
 
     fn block_entity(&self, _: LevelSide, _: &mut BlockEntityEvent<'_>) -> Option<Compound> {
-        // EnergyNet.addTileEntity rediscovers the paths of sources when a sink appears; a cached path would miss it.
+
         net::changed();
         Some(Compound::default())
     }
@@ -136,7 +132,6 @@ impl BlockEntityPart for StorageBlock {
         on_button.then_some(0)
     }
 
-    /// `onNetworkEvent`: the next redstone behaviour.
     fn menu_button(&self, host: &mut dyn ServerHost, event: &mut MenuButtonEvent<'_>) {
         if event.context.id != 0 {
             return;
@@ -152,7 +147,6 @@ impl BlockEntityPart for StorageBlock {
     }
 }
 
-/// `TileEntityElectricBlock#g`.
 fn store(game: &mut Game, pos: [i32; 3], entity: &mut Entity, kind: storage::Kind) {
     let mut state = machine::load::<Storage>(&entity.nbt).unwrap_or_default();
     state.energy = eu::load(&entity.nbt).energy;
@@ -202,7 +196,7 @@ impl BlockEntityPart for TransformerBlock {
     }
 
     fn block_entity(&self, _: LevelSide, _: &mut BlockEntityEvent<'_>) -> Option<Compound> {
-        // EnergyNet.addTileEntity rediscovers the paths of sources when a sink appears; a cached path would miss it.
+
         net::changed();
         Some(Compound::default())
     }
@@ -214,7 +208,6 @@ impl BlockEntityPart for TransformerBlock {
     }
 }
 
-/// `TileEntityTransformer#g`.
 fn transform(game: &mut Game, pos: [i32; 3], entity: &mut Entity, kind: transformer::Kind) {
     let before = machine::load::<Transformer>(&entity.nbt).unwrap_or_default();
     let mut state = Transformer {

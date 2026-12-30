@@ -1,7 +1,3 @@
-//! The field machines in the world: the adapter that lets `ic2::field` ask the game, and the
-//! magnetizer, tesla coil and terraformer (`TileEntityMagnetizer`, `TileEntityTesla`,
-//! `TileEntityTerra`). The rules are in `ic2::field`.
-
 use super::{eu, explosives, kit};
 use ic2::Stack as Item;
 use ic2::energy::Buffer;
@@ -13,9 +9,8 @@ use mod_api::*;
 use rekkit_hooks::{Entity, Game, bridge, machine};
 use std::cell::RefCell;
 
-/// The block id a machine reads as when its chunk is not loaded: not free space, never mined.
 pub const UNLOADED: &str = "minecraft:void_air";
-/// The block state the magnetizer and fences use (a block property named `state`).
+
 const STATE: &str = "state";
 const TESLA_DAMAGE: &str = "inrustrialcraft_2:electricity";
 const TELEPORTER: &str = "inrustrialcraft_2:teleporter";
@@ -23,7 +18,7 @@ const PUMP: &str = "inrustrialcraft_2:pump";
 const OAK_SAPLING: &str = "minecraft:oak_sapling";
 const GEOTHERMAL: &str = "inrustrialcraft_2:geothermal_generator";
 const TERRAFORMER: &str = "inrustrialcraft_2:terraformer";
-/// The blocks beside a machine in `Direction`'s order, with the face of each that is met.
+
 const DISTRIBUTE: [([i32; 3], Direction); 6] = [
     ([-1, 0, 0], Direction::East),
     ([1, 0, 0], Direction::West),
@@ -32,16 +27,14 @@ const DISTRIBUTE: [([i32; 3], Direction); 6] = [
     ([0, 0, -1], Direction::South),
     ([0, 0, 1], Direction::North),
 ];
-/// The least slots of an inventory that takes a machine's drops: a furnace does not.
+
 const DISTRIBUTE_SLOTS: usize = 6;
-/// How long the rain of an irrigation blueprint lasts, in ticks: the shortest the game rolls.
+
 const RAIN_TICKS: i32 = 12_000;
 
-/// The world as the field machines see it, over the game of one tick. Reads of other blocks'
-/// saved data go through the cell, since the game hands out its block entities mutably.
 pub struct FieldWorld<'g, 'a> {
     game: RefCell<&'g mut Game<'a>>,
-    /// The bodies the last `bodies_in` returned, by the index the machines hold them under.
+
     bodies: RefCell<Vec<EntityRef>>,
 }
 
@@ -58,12 +51,10 @@ impl<'g, 'a> FieldWorld<'g, 'a> {
     }
 }
 
-/// An engine item as the field code's stack (`ic2::Stack`).
 pub fn seen(game: &Game, item: &ItemStack) -> Item {
     kit::seen(game, item)
 }
 
-/// The engine item of a field stack.
 pub fn engine(game: &Game, stack: &Item) -> Option<ItemStack> {
     game.engine(&bridge::engine_stack(stack))
 }
@@ -86,7 +77,7 @@ impl World for FieldWorld<'_, '_> {
 
     fn set_block(&mut self, pos: [i32; 3], id: &str, state: i32) {
         let mut game = self.game.borrow_mut();
-        // A fence that is only magnetized keeps its arms.
+
         let there = game.native_block(pos) == id;
         if !there {
             game.set_block(pos, id);
@@ -103,13 +94,11 @@ impl World for FieldWorld<'_, '_> {
         hard.unwrap_or(-1.0)
     }
 
-    /// Approximation: the drill can harvest the block when it drops something with it.
     fn can_drill(&self, pos: [i32; 3], drill: &str) -> bool {
         let mut game = self.game.borrow_mut();
         !game.block_drops_with(pos, &kit::made(drill, 1)).is_empty()
     }
 
-    /// Approximation of the `c:ores` tag: block ids ending in `_ore`, deepslate ores included.
     fn is_valuable(&self, pos: [i32; 3]) -> bool {
         self.block_id(pos).ends_with("_ore")
     }
@@ -119,7 +108,6 @@ impl World for FieldWorld<'_, '_> {
         game.block_drops(pos).iter().map(bridge::stack).collect()
     }
 
-    /// Nothing enchants an electric tool, so a drill has none.
     fn fortune(&self, _drill: &Item) -> i32 {
         0
     }
@@ -139,7 +127,6 @@ impl World for FieldWorld<'_, '_> {
         explosives::solid(&self.game.borrow(), pos)
     }
 
-    /// Approximation: the place is air, a liquid, grass or snow; the block id is not checked.
     fn can_place(&self, pos: [i32; 3], _id: &str) -> bool {
         let id = self.block_id(pos);
         matches!(
@@ -171,7 +158,6 @@ impl World for FieldWorld<'_, '_> {
         kit::roll(&mut self.game.borrow_mut(), n.max(1))
     }
 
-    /// `StackUtil.distributeDrop`: into the inventories beside the machine, the rest on the ground.
     fn drop_items(&mut self, pos: [i32; 3], items: Vec<Item>) {
         let mut game = self.game.borrow_mut();
         let mut left: Vec<_> = items.iter().map(bridge::engine_stack).collect();
@@ -209,7 +195,7 @@ impl World for FieldWorld<'_, '_> {
                 pos,
                 kind: weigh(&game, entity),
                 has_rider: entity.is_passenger(&*game.host) == Some(true),
-                // The coil shocks neither who wears the whole suit nor what does not live.
+
                 hazmat: game
                     .host
                     .living(entity)
@@ -241,7 +227,6 @@ impl World for FieldWorld<'_, '_> {
         self.game.borrow_mut().native_chat(text);
     }
 
-    /// The far end is looked at in its own chunk, which is loaded for it.
     fn teleporter(&self, pos: [i32; 3]) -> Option<Teleporter> {
         let loaded = self.game.borrow().is_loaded(pos);
         if !loaded {
@@ -263,7 +248,6 @@ impl World for FieldWorld<'_, '_> {
         });
     }
 
-    /// The pump's slots are the game's items, copied in; the pump's state is its saved data.
     fn pump(&self, pos: [i32; 3]) -> Option<field::miner::Pump> {
         if self.block_id(pos) != PUMP {
             return None;
@@ -310,7 +294,6 @@ impl World for FieldWorld<'_, '_> {
         });
     }
 
-    /// Half of the lava it takes is lost, as in the original.
     fn geo_takes_lava(&mut self, pos: [i32; 3], amount: i32) -> Option<i32> {
         if self.block_id(pos) != GEOTHERMAL {
             return None;
@@ -369,7 +352,6 @@ impl World for FieldWorld<'_, '_> {
         }
     }
 
-    /// The whole column, as biomes had no height.
     fn set_biome(&mut self, x: i32, z: i32, biome: &str) {
         let mut game = self.game.borrow_mut();
         let (bottom, top) = game.native_world_height();
@@ -386,7 +368,7 @@ impl World for FieldWorld<'_, '_> {
 }
 
 impl FieldWorld<'_, '_> {
-    /// Puts the feature where the plant is; the plant stays if there is no room.
+
     fn grow(&self, pos: [i32; 3], feature: &str) -> bool {
         let mut game = self.game.borrow_mut();
         let plant = game.native_block(pos);
@@ -411,7 +393,6 @@ const WORN: [EquipmentSlot; 4] = [
     EquipmentSlot::Feet,
 ];
 
-/// What the teleporter weighs of an entity (`getWeightOf`), with who rides it.
 fn weigh(game: &Game, entity: EntityRef) -> BodyKind {
     let host = &*game.host;
     if let Some(item) = host.item_entity(entity).and_then(|item| item.stack(host)) {
@@ -434,7 +415,7 @@ fn weigh(game: &Game, entity: EntityRef) -> BodyKind {
         }
     }
     let mut stack_fills: Vec<f64> = stacks.iter().map(|item| fill(game, item)).collect();
-    // A rider's weight is counted in hundreds, like a full stack.
+
     for rider in entity.passengers(host).unwrap_or_default() {
         stack_fills.push(f64::from(weight_of(&weigh(game, rider))) / 100.0);
     }
@@ -459,7 +440,7 @@ fn class_weight(host: &dyn Host, kind: &str) -> i32 {
     match kind {
         "minecraft:ghast" => 2500,
         "minecraft:ender_dragon" => 10_000,
-        // These never were `EntityCreature`s.
+
         "minecraft:slime" | "minecraft:magma_cube" | "minecraft:phantom" => 0,
         _ if host.entity_type_is_animal(kind)
             || kind.ends_with("minecart")
@@ -486,7 +467,6 @@ pub fn in_hazmat(game: &Game, living: LivingRef) -> bool {
     })
 }
 
-/// `ejectBlueprint`: the blueprint falls out of the terraformer; whether there was one.
 pub fn eject(game: &mut Game, pos: [i32; 3]) -> bool {
     let Some(blueprint) = game.item_slots(pos).into_iter().next().flatten() else {
         return false;
@@ -497,7 +477,6 @@ pub fn eject(game: &mut Game, pos: [i32; 3]) -> bool {
     true
 }
 
-/// A blueprint in the hand goes into the terraformer, and the one in it comes out.
 struct Terra;
 
 #[mod_api::horizon_part]
@@ -537,7 +516,6 @@ impl Kind {
         ("terraformer", Kind::Terraformer),
     ];
 
-    /// The buffer of the block: capacity, input and what a packet over the capacity still takes.
     fn buffer(self) -> Buffer {
         let (capacity, max_in, over) = match self {
             Kind::Magnetizer => (
@@ -580,7 +558,6 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// Whether the terraformer's slot takes the item: blueprints only.
 pub fn takes(id: &str) -> bool {
     id.starts_with("inrustrialcraft_2:tfbp_")
 }

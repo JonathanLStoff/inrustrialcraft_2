@@ -1,5 +1,3 @@
-//! The mod's own explosion (`ExplosionIC2`) on the world.
-
 use super::{fields, kit};
 use ic2::blast::{Ground, blast, reach};
 use mod_api::*;
@@ -9,23 +7,21 @@ use std::sync::OnceLock;
 
 pub struct Charge {
     pub power: f32,
-    /// The part of what the broken blocks would drop that is left.
+
     pub drops: f32,
-    /// The kind of damage it does.
+
     pub damage: &'static str,
 }
 
-/// The blast of an overloaded machine (`IC2.explodeMachineAt`).
 pub const MACHINE: Charge = Charge {
     power: 2.5,
     drops: 0.75,
     damage: "minecraft:explosion",
 };
 
-/// The nuke's own kind of damage: with it come hunger and radiation for all around.
 pub const NUKE: &str = "inrustrialcraft_2:nuke";
 const RADIATION: &str = "inrustrialcraft_2:radiation";
-/// How often radiation hurts, in ticks (`IC2Potion`).
+
 const RADIATION_TICKS: i64 = 25;
 
 static BURST: OnceLock<ParticleKey> = OnceLock::new();
@@ -36,7 +32,7 @@ pub fn register(r: &mut dyn Registrar) {
 
 struct World<'a, 'b> {
     game: &'a mut Game<'b>,
-    /// The resistance of the kinds of block met so far.
+
     known: HashMap<BlockState, Option<f32>>,
 }
 
@@ -118,8 +114,6 @@ pub fn explode(game: &mut Game, center: [f64; 3], charge: &Charge) {
     }
 }
 
-/// Hunger for who is within 100 blocks and radiation for who is within 30, but for a full hazmat
-/// suit. The nearer, the longer.
 fn fallout(game: &mut Game, center: [f64; 3]) {
     let box_of = |by: f64| center.map(|c| c + by);
     let near = game
@@ -152,8 +146,6 @@ fn fallout(game: &mut Game, center: [f64; 3]) {
     }
 }
 
-/// Radiation hurts by one more than its level. The mod only ever gives its first level, whose
-/// rate this is.
 pub fn irradiate(host: &mut dyn ServerHost, id: u32) {
     let Some(game) = Game::new(host) else {
         return;
@@ -174,7 +166,6 @@ pub fn irradiate(host: &mut dyn ServerHost, id: u32) {
     }
 }
 
-/// Puts what fell near each other on one pile.
 fn gather(left: &mut Vec<([i32; 3], Stack)>, pos: [i32; 3], stack: Stack) {
     if stack.count == 0 {
         return;

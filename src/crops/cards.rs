@@ -1,10 +1,5 @@
-//! The crop cards: `IC2Crops.registerCrops` (ids 0-21) and the `ic2/core/block/crop/*.java`
-//! classes. Each card is one row of `CARDS`; the rules a row cannot hold are a `Rule`.
-
 use super::plant::{roll, Rng};
 
-/// Blocks the Java compares with (`amq.y`, `amq.x`, `amq.aD`, `amq.bf`, `amq.aX`, `amq.K`, `amq.J`).
-/// The ids are read from the block names and are not checked against the game.
 pub const DIRT: &str = "minecraft:dirt";
 pub const GRASS: &str = "minecraft:grass_block";
 pub const FARMLAND: &str = "minecraft:farmland";
@@ -13,18 +8,17 @@ pub const TERRA_BLOCK: &str = "minecraft:snow";
 const IRON_BLOCK: &str = "minecraft:iron_block";
 const GOLD_BLOCK: &str = "minecraft:gold_block";
 
-/// The `canGrow` shape of a card.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Grow {
-    /// Grows at `size < below`.
+
     pub below: i32,
-    /// At `size == below` it grows only over this block (ferru, aurelia).
+
     pub floor: Option<&'static str>,
     pub light_min: i32,
     pub light_max: i32,
-    /// Least nutrient environment.
+
     pub nutrients: i32,
-    /// This size grows whatever the environment says (venomilia at 5); -1 for none.
+
     pub always_at: i32,
 }
 
@@ -37,64 +31,62 @@ const GROW: Grow = Grow {
     always_at: -1,
 };
 
-/// The special rules of a card, named after the Java class.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Rule {
     None,
-    /// `CropWeed`: left click resets the crop; collision does nothing.
+
     Weed,
-    /// `CropMelon`: a third melon block, else 2-5 melon slices.
+
     Melon,
-    /// `CropReed`: sugar cane, size - 1; collision does nothing.
+
     Reed,
-    /// `CropStickreed`: sugar cane up to size 3, else resin; collision does nothing.
+
     Stickreed,
-    /// `CropCoffee`: no bean at size 4.
+
     Coffee,
-    /// `CropVenomilia`: stings at size 5.
+
     Venomilia,
-    /// `CropRedWheat`: wheat or redstone on a coin.
+
     Redwheat,
-    /// `CropPotato`: 1 in 50 a poisonous potato.
+
     Potato,
-    /// `CropNetherWart`: half growth on soul sand; turns into terra wart on the terra block.
+
     NetherWart,
-    /// `CropTerraWart`: the mirror of the nether wart.
+
     TerraWart,
 }
 
-/// One crop card. `stats` is the Java `stat(0..4)`; what each index means is not traced.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Card {
-    /// The crop id (the slot in `cropCardList`).
+
     pub id: i32,
-    /// The card name, used as the id everywhere else.
+
     pub name: &'static str,
-    /// `name()`, shown by the cropnalyzer.
+
     pub title: &'static str,
-    /// `discoveredBy()`; empty where the Java names none.
+
     pub discovered_by: &'static str,
     pub tier: i32,
     pub stats: [i32; 5],
     pub attributes: &'static [&'static str],
     pub grow: Grow,
-    /// `canBeHarvested`: size >= this.
+
     pub harvest_min: i32,
-    /// `getSizeAfterHarvest`; -1 for the stickreed rule.
+
     pub after_harvest: i32,
-    /// `growthDuration` by size (the last entry repeats); empty for `tier * 200`.
+
     pub duration: &'static [i32],
-    /// `getSpriteIndex` by size (the last entry repeats).
+
     pub sprite: &'static [i32],
-    /// The plain drop (`getGain`) as item and count; the rules override it.
+
     pub gain: Option<(&'static str, i32)>,
-    /// `dropGainChance` is 0.95^tier times this, unless `gain_fixed` is set.
+
     pub gain_scale: f32,
     pub gain_fixed: f32,
-    /// `weightInfluences` multipliers for humidity, nutrients, air, in tenths.
+
     pub weight: [i32; 3],
     pub rule: Rule,
-    /// Vanilla seed item, count range, given when the stats are all 1 or less.
+
     pub low_seed: Option<(&'static str, i32, i32)>,
 }
 
@@ -119,7 +111,6 @@ const DEFAULT: Card = Card {
     low_seed: None,
 };
 
-/// Every card, by id (the ids are the Java `registerCrops` slots).
 pub const CARDS: &[Card] = &[
     Card {
         id: 0,
@@ -533,19 +524,17 @@ pub const CARDS: &[Card] = &[
     },
 ];
 
-/// The card with this name.
 pub fn card(name: &str) -> Option<&'static Card> {
     CARDS.iter().find(|c| c.name == name)
 }
 
-/// `calculateRatioFor(a, b)`: how well card `a` crosses with a parent of card `b`.
 pub fn cross_ratio(a: &Card, b: &Card) -> i32 {
     if a.id == b.id {
         return 500;
     }
     let mut ratio = 0;
     for (x, y) in a.stats.iter().zip(b.stats.iter()) {
-        // Java falls through the switch: 0 gives +3, 1 gives +1, 2 gives 0, 3 and up give +2.
+
         ratio += match (x - y).abs() {
             0 => 3,
             1 => 1,
@@ -560,7 +549,7 @@ pub fn cross_ratio(a: &Card, b: &Card) -> i32 {
             }
         }
     }
-    // UNCLEAR in the decompile: the penalty is read as 2 per tier b is below a.
+
     if b.tier < a.tier - 1 {
         ratio -= 2 * (a.tier - b.tier);
     }
@@ -570,13 +559,12 @@ pub fn cross_ratio(a: &Card, b: &Card) -> i32 {
     ratio.max(0)
 }
 
-/// A per-size table; the last entry repeats past its end.
 fn at(table: &[i32], size: i32) -> i32 {
     table[size.clamp(0, table.len() as i32 - 1) as usize]
 }
 
 impl Card {
-    /// `desc`: the attributes on two lines, of two each.
+
     pub fn described(&self) -> [String; 2] {
         let line = |from: usize| {
             let rest = self.attributes.iter().skip(from).take(2).copied();
@@ -586,7 +574,6 @@ impl Card {
         [line(0) + more, line(2)]
     }
 
-    /// `growthDuration(crop)`: the table, else `tier * 200`.
     pub fn growth_duration(&self, size: i32) -> i32 {
         if self.duration.is_empty() {
             self.tier * 200
@@ -595,12 +582,10 @@ impl Card {
         }
     }
 
-    /// `getSpriteIndex(crop)`.
     pub fn sprite_index(&self, size: i32) -> i32 {
         at(self.sprite, size)
     }
 
-    /// `canGrow(crop)`: the size rule, the light range, the nutrients and the block below.
     pub fn can_grow(&self, size: i32, light: i32, nutrients: i32, below: &str) -> bool {
         let g = self.grow;
         if size == g.always_at {
@@ -610,18 +595,15 @@ impl Card {
         by_size && (g.light_min..=g.light_max).contains(&light) && nutrients >= g.nutrients
     }
 
-    /// `canBeHarvested(crop)`.
     pub fn can_harvest(&self, size: i32) -> bool {
         size >= self.harvest_min
     }
 
-    /// `weightInfluences(crop, h, n, air)`, with the card's multipliers.
     pub fn influence(&self, humidity: i32, nutrients: i32, air: i32) -> i32 {
         let [h, n, a] = self.weight;
         (humidity * h + nutrients * n + air * a) / 10
     }
 
-    /// `dropGainChance()`.
     pub fn gain_chance(&self) -> f32 {
         if self.gain_fixed > 0.0 {
             self.gain_fixed
@@ -630,7 +612,6 @@ impl Card {
         }
     }
 
-    /// `dropSeedChance()`: none at size 1, 0.25 at size 2, 0.5 from size 3, times 0.8^tier.
     pub fn seed_chance(&self, size: i32) -> f32 {
         let base = match size {
             ..=1 => 0.0,
@@ -640,12 +621,10 @@ impl Card {
         base * 0.8f32.powi(self.tier)
     }
 
-    /// Whether the card's `onEntityCollision` returns true (the trample check runs).
     pub fn collides(&self) -> bool {
         !matches!(self.rule, Rule::Weed | Rule::Reed | Rule::Stickreed)
     }
 
-    /// `getSizeAfterHarvest()`, with the stickreed rule (3 - random(3) at size 4).
     pub fn after_harvest_size(&self, size: i32, rng: Rng<'_>) -> i32 {
         if self.after_harvest >= 0 {
             self.after_harvest
@@ -656,7 +635,6 @@ impl Card {
         }
     }
 
-    /// `getGain()` for one drop at `size`: the item and its count.
     pub fn gain_drop(&self, size: i32, rng: Rng<'_>) -> Option<(&'static str, i32)> {
         match self.rule {
             Rule::Melon => Some(if roll(rng, 3) == 0 {

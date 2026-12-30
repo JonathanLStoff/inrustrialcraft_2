@@ -17,7 +17,7 @@ Clean-room Rust implementation for the Horizon engine inspired by classic **Indu
 
 ## Installing
 
-Install `inrustrialcraft_2` from the **Horizon Launcher** Mods browser or download the latest `.hmod` release from [`JonathanLStoff/rekkit` releases](https://github.com/JonathanLStoff/rekkit/releases/tag/inrustrialcraft_2) and place it in `horizon-native-mods/`.
+Install `inrustrialcraft_2` from the **Horizon Launcher** Mods browser or download the latest `.hmod` release from [Releases](https://github.com/JonathanLStoff/inrustrialcraft_2/releases/latest) and place it in `horizon-native-mods/`.
 
 ## Building from Source
 

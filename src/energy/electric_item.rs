@@ -1,6 +1,3 @@
-//! Electric items (`ElectricItem`): the charge limits of tools, armour and batteries.
-
-/// The electric numbers of an item: `maxCharge`, `transferLimit`, `tier` and `canProvideEnergy`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Spec {
     pub max_charge: i32,
@@ -9,7 +6,6 @@ pub struct Spec {
     pub provides: bool,
 }
 
-/// Every electric item.
 pub const NAMES: [&str; 25] = [
     "re_battery",
     "energy_crystal",
@@ -38,7 +34,6 @@ pub const NAMES: [&str; 25] = [
     "nightvision_goggles",
 ];
 
-/// The spec of an IC2 electric item by id. Single-use batteries are not electric and give None.
 pub fn spec(item_id: &str) -> Option<Spec> {
     let name = item_id.strip_prefix("inrustrialcraft_2:")?;
     let (max_charge, transfer_limit, tier, provides) = match name {
@@ -77,7 +72,6 @@ pub fn spec(item_id: &str) -> Option<Spec> {
     })
 }
 
-/// `ElectricItem#charge`: the amount of `amount` that fits into `charge`; the item's tier must not exceed `tier`.
 pub fn charge(spec: Spec, charge: i32, amount: i32, tier: i32, ignore_limit: bool) -> i32 {
     if amount < 0 || spec.tier > tier {
         return 0;
@@ -90,7 +84,6 @@ pub fn charge(spec: Spec, charge: i32, amount: i32, tier: i32, ignore_limit: boo
     amount.min((spec.max_charge - charge).max(0))
 }
 
-/// `ElectricItem#discharge`: the amount taken out of `charge`, up to `amount`. The caller checks `provides`.
 pub fn discharge(spec: Spec, charge: i32, amount: i32, tier: i32, ignore_limit: bool) -> i32 {
     if amount < 0 || spec.tier > tier {
         return 0;
@@ -103,7 +96,6 @@ pub fn discharge(spec: Spec, charge: i32, amount: i32, tier: i32, ignore_limit: 
     amount.min(charge.max(0))
 }
 
-/// The durability-bar fullness, from 0 to 1.
 pub fn bar(spec: Spec, charge: i32) -> f32 {
     (charge as f32 / spec.max_charge as f32).clamp(0.0, 1.0)
 }

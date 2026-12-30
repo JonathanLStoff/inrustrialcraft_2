@@ -1,6 +1,3 @@
-//! The machines that work on one item at a time (`TileEntityElectricMachine`): electric furnace,
-//! macerator, extractor, compressor and recycler.
-
 use super::fields::FieldWorld;
 use super::{eu, kit};
 use ic2::Stack as Item;
@@ -32,7 +29,6 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// Whether slot `slot` takes the item.
 pub fn takes(slot: usize, id: &str) -> bool {
     match slot {
         INPUT => true,
@@ -185,7 +181,6 @@ impl Slots<'_, '_> {
         Some(kit::seen(self.game, item))
     }
 
-    /// What the item in the input becomes, and how many of it that takes.
     fn result(&self) -> Option<(Stack, u32)> {
         let input = self.entity.items.get(INPUT)?.as_ref()?;
         match self.kind {
@@ -209,7 +204,7 @@ impl Slots<'_, '_> {
 }
 
 impl Slots<'_, '_> {
-    /// `TileEntityCompressor#getValidPump`: a charged pump over still water, below or beside.
+
     fn water_pump(&mut self) -> Option<[i32; 3]> {
         if self.kind != Kind::Compressor {
             return None;
@@ -232,7 +227,6 @@ impl Slots<'_, '_> {
         })
     }
 
-    /// The water under the pump becomes a snowball.
     fn press_snow(&mut self, pump_at: [i32; 3]) {
         let mut world = FieldWorld::new(self.game);
         if let Some(mut pump) = world.pump(pump_at) {

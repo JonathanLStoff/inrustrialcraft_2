@@ -1,6 +1,3 @@
-//! Every cable (`BlockCable`, `TileEntityCable`, `TileEntityCableDetector`,
-//! `TileEntityCableSplitter`): what it joins, and the two that work with redstone.
-
 use super::{label, net};
 use ic2::Direction;
 use ic2::energy::cable::{Kind, join};
@@ -11,15 +8,13 @@ use rekkit_hooks::{Game, eu as tiles, game};
 use std::collections::HashSet;
 use std::sync::Mutex;
 
-/// Cables beside which something changed: what a neighbour joins can only be asked in the cable's
-/// own tick. Two dimensions share a place, which costs one needless look.
 static STALE: Mutex<Option<HashSet<Pos>>> = Mutex::new(None);
-/// Whether the cable has worked its joins out since it was placed.
+
 const JOINED: &str = "joined";
 pub const FOAMED: &str = "inrustrialcraft_2:foamed_cable";
-/// `tickRate` of the detector and the splitter.
+
 const SWITCH_EVERY: i64 = 20;
-/// What the detector had seen go by when it last looked.
+
 const SEEN: &str = "conducted";
 
 fn stale(pos: Pos) {
@@ -44,8 +39,6 @@ pub fn register(r: &mut dyn Registrar) {
     r.block_entity_capability(&tiles::EU, &entity, |_, at| Some(Box::new(Wire { at })));
 }
 
-/// The cables that are passing a packet on now. A packet that comes back to one is refused, so a loop
-/// through a foreign machine cannot run on.
 static PASSING: Mutex<Option<HashSet<Pos>>> = Mutex::new(None);
 
 fn enter(pos: Pos) -> bool {
@@ -63,8 +56,6 @@ fn leave(pos: Pos) {
     }
 }
 
-/// A cable as an EU tile, so a foreign machine (a RustyRails turbine or loader) can give it energy. It
-/// passes the packet on with `net::emit`, as IC2's own generator does, and returns what the net left.
 struct Wire {
     at: BlockSide,
 }
@@ -76,7 +67,7 @@ impl tiles::EuTile for Wire {
     }
 
     fn demand(&self, _: &mut dyn ServerHost) -> i32 {
-        // The net takes what its sinks ask for and returns the rest from `inject`, as the Java net does.
+
         i32::MAX
     }
 
@@ -88,8 +79,7 @@ impl tiles::EuTile for Wire {
         let Some(from) = from.filter(|_| enter(pos)) else {
             return packet;
         };
-        // From the machine, as IC2's generators do: so this cable too loses, burns and shocks, and
-        // nothing comes back round to the machine.
+
         let mut game = Game::at(host, self.at.level);
         let source = next(pos, from);
         let left = net::emit(&mut game, source, &[from.opposite()], packet);
@@ -98,7 +88,6 @@ impl tiles::EuTile for Wire {
     }
 }
 
-/// What cable is at `pos`, in foam or not.
 pub fn kind_at(game: &Game, pos: Pos) -> Option<Kind> {
     let id = game.native_block(pos);
     if id != FOAMED {
@@ -108,28 +97,25 @@ pub fn kind_at(game: &Game, pos: Pos) -> Option<Kind> {
     Kind::from_id(&format!("inrustrialcraft_2:{cable}"))
 }
 
-/// The cable at `pos`; `Some(None)` is one that is out of the net, a splitter with power.
 pub fn cable_at(game: &Game, pos: Pos) -> Option<Option<Cable>> {
     let kind = kind_at(game, pos)?;
     let property = |key: &str| game.native_block_property(pos, key);
     if kind == Kind::Splitter && property("active").as_deref() == Some("true") {
         return Some(None);
     }
-    // The colour of foam is not the cable's.
+
     let color = property("color")
         .filter(|_| property("cable").is_none())
         .and_then(|name| paint(&name));
     Some(Some(Cable { kind, color }))
 }
 
-/// Black is the cable as it is made.
 fn paint(name: &str) -> Option<DyeColor> {
     let dyes = (0..16).map(DyeColor::from_u8);
     let mut dyes = dyes.filter(|&dye| dye != DyeColor::Black);
     dyes.find(|dye| dye.id() == name)
 }
 
-/// Works out the sides the cable at `pos` is joined on.
 fn look(game: &mut Game, pos: Pos) {
     if Kind::from_id(&game.native_block(pos)).is_none() {
         return;
@@ -160,8 +146,6 @@ fn look(game: &mut Game, pos: Pos) {
     }
 }
 
-/// The detector lights when energy went by since it last looked; the splitter parts the net while
-/// it has power.
 fn switch(game: &mut Game, pos: Pos, kind: Kind, nbt: &mut Compound) {
     let on = match kind {
         Kind::Detector => {

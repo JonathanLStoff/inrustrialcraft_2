@@ -1,5 +1,3 @@
-//! The generators (`TileEntityBaseGenerator`): fuel, lava, water, sun and wind.
-
 use super::{eu, kit, label, net};
 use ic2::Direction;
 use ic2::generator::{
@@ -20,11 +18,10 @@ const KINDS: [(&str, Kind); 5] = [
 ];
 const CHARGE: usize = CHARGE_SLOT as usize;
 const FUEL: usize = FUEL_SLOT as usize;
-/// What the last item in the generator burned for (`itemFuelTime`); the gauge goes by it.
+
 const LAST: &str = "last_fuel";
 const WIND_EVERY: i64 = 128;
 
-/// `IC2.windStrength`, with the time it last changed.
 static WIND: Mutex<Option<(Wind, i64)>> = Mutex::new(None);
 
 pub fn stopped() {
@@ -120,7 +117,7 @@ impl BlockEntityPart for GeneratorBlock {
         let mut page = Page::new(event.draw, event.origin, texture, kit::SIZE);
         match self.0 {
             Kind::Generator => {
-                // One more than the height, so that a flame about to go out still counts.
+
                 if first > 0 {
                     let flame = first as f32 - 1.0;
                     page.part(
@@ -202,7 +199,6 @@ fn tick(game: &mut Game, pos: [i32; 3], entity: &mut Entity, kind: Kind) {
     };
 }
 
-/// Too much wind: a plain generator is left of the mill, with some sticks.
 fn break_down(game: &mut Game, pos: [i32; 3], sticks: u32) {
     let facing = label(kit::facing(game, pos));
     game.set_block(pos, "inrustrialcraft_2:generator");
@@ -229,7 +225,7 @@ fn look(game: &mut Game, pos: [i32; 3], kind: Kind) -> Around {
             let overworld = game.level.dimension() == DimensionKey::OVERWORLD;
             let sees = game.level.can_see_sky(game.host, above).unwrap_or(false);
             let day = (0..12_542).contains(&game.native_day_time().rem_euclid(24_000));
-            // Rain does not reach the ground in a desert (`BiomeGenDesert`).
+
             let dry = game.level.biome_at(game.host, above);
             let dry = dry.is_some_and(|biome| biome == "minecraft:desert");
             around.sun_visible = sun_visible(
@@ -251,8 +247,6 @@ fn look(game: &mut Game, pos: [i32; 3], kind: Kind) -> Around {
     around
 }
 
-/// The blocks around that fit, in a box so far out to the west and east, down, up, and to the
-/// north and south.
 fn count(
     game: &Game,
     pos: [i32; 3],
@@ -271,13 +265,12 @@ fn count(
     found
 }
 
-/// `IC2#updateWind`: the wind of the overworld, brought up to the time.
 fn wind(game: &mut Game) -> i32 {
     let step = game.game_time() / WIND_EVERY;
     let mut below = |n: u32| kit::roll(game, n);
     let Ok(mut wind) = WIND.lock() else { return 0 };
     let (wind, last) = wind.get_or_insert_with(|| (Wind::new(below(10)), step));
-    // A long time without a mill to ask is as good as a short one.
+
     for _ in 0..(step - *last).clamp(0, 100) {
         wind.update(true, &mut below);
     }

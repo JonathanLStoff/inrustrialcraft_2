@@ -1,6 +1,3 @@
-//! The cropmatron (`TileEntityCropmatron`): EU in, a 9 x 3 x 9 box scanned one spot a tick for
-//! crops, which it feeds with the fertilizer, hydrating cells and weed-ex in its slots.
-
 use super::crops;
 use super::furnaces::{consume_one, id_at};
 use super::{eu, kit};
@@ -12,12 +9,12 @@ use rekkit_hooks::{Entity, Game, machine};
 const FERTILIZER: &str = "inrustrialcraft_2:fertilizer";
 const HYDRATION: &str = "inrustrialcraft_2:hydration_cell";
 const WEED_EX: &str = "inrustrialcraft_2:weed_ex";
-/// The uses of a weed-ex can.
+
 const WEED_EX_USES: u32 = 64;
 const FERTILIZER_SLOT: usize = 0;
 const CELL_SLOT: usize = 3;
 const WEED_EX_SLOT: usize = 6;
-/// The nine slots' positions in the screen (fertilizer, hydrating cells, weed-ex, each a column).
+
 const PLACES: [[f32; 2]; 9] = [
     [62.0, 20.0],
     [62.0, 38.0],
@@ -47,7 +44,6 @@ pub fn register(r: &mut dyn Registrar) {
     );
 }
 
-/// Whether slot `slot` takes `id` from a player: fertilizer, hydrating cells, weed-ex.
 pub fn takes(slot: usize, id: &str) -> bool {
     match slot {
         0..=2 => id == FERTILIZER,
@@ -56,7 +52,6 @@ pub fn takes(slot: usize, id: &str) -> bool {
     }
 }
 
-/// One tick: energy in, one scan step, and the feed of the crop it finds.
 fn tick_matron(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     let mut matron = machine::load::<Matron>(&entity.nbt).unwrap_or_default();
     let mut buffer = eu::load(&entity.nbt);
@@ -77,7 +72,6 @@ fn tick_matron(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     entity.data = vec![buffer.energy];
 }
 
-/// The crop at `at`: fertilizer, hydration and weed-ex as the slots allow, and the items used up.
 fn feed(game: &mut Game, entity: &mut Entity, at: [i32; 3], matron: &mut Matron) {
     let Some(mut plant) = crops::load(game, at) else {
         return;
@@ -106,7 +100,6 @@ fn feed(game: &mut Game, entity: &mut Entity, at: [i32; 3], matron: &mut Matron)
     crops::store(game, at, &plant);
 }
 
-/// Uses up `uses` of the item in `slot`; it is gone after `most` of them.
 fn wear(slot: &mut Option<ItemStack>, uses: u32, most: u32) {
     if let Some(item) = slot {
         item.set_damage(item.damage() + uses);

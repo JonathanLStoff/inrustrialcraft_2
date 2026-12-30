@@ -1,7 +1,3 @@
-//! Industrial TNT, the nuke, dynamite and its remote (`BlockIC2Explosive`, `BlockDynamite`,
-//! `ItemRemote`). What is lit is the game's own primed TNT, looking like our block; when its fuse
-//! ends, the mod's explosion takes the place of the game's.
-
 use super::{blast, items, kit, wrench};
 use ic2::Direction;
 use mod_api::*;
@@ -15,13 +11,12 @@ const NUKE: &str = "inrustrialcraft_2:nuke";
 const STICK: &str = "inrustrialcraft_2:placed_dynamite";
 const LINKED: &str = "inrustrialcraft_2:remote_dynamite";
 const STICKY: &str = "inrustrialcraft_2:sticky";
-/// What the remote remembers, as "x y z;x y z".
+
 const COORDS: &str = "coords";
-/// `EntityDynamite`: its fuse in the air, and once a block of it is lit.
+
 const THROWN: i16 = 100;
 const LIT: i16 = 5;
 
-/// Explosives beside which something changed; only a tick may light them.
 static CHECK: Mutex<Vec<(LevelDimension, [i32; 3])>> = Mutex::new(Vec::new());
 
 struct Kind {
@@ -68,7 +63,6 @@ pub fn register(r: &mut dyn Registrar) {
     r.item_part(remote, Remote);
 }
 
-/// A lit one at `at`, which bears `tag`: the block it was, or the word for sticky dynamite.
 fn summon(game: &mut Game, tag: &str, at: [f64; 3], motion: [f64; 3], fuse: i16, held: bool) {
     let list = |values: [f64; 3]| Tag::List(values.map(|v| Tag::Double(v.to_bits())).into());
     let mut state = Compound::default();
@@ -79,14 +73,13 @@ fn summon(game: &mut Game, tag: &str, at: [f64; 3], motion: [f64; 3], fuse: i16,
     nbt.insert("fuse".into(), Tag::Short(fuse));
     nbt.insert("Motion".into(), list(motion));
     nbt.insert("NoGravity".into(), Tag::Byte(i8::from(held)));
-    // Dynamite goes off as `PointExplosion`, which the game's own small blast does as well.
+
     nbt.insert("explosion_power".into(), Tag::Float(1.0_f32.to_bits()));
     nbt.insert("Tags".into(), Tag::List(vec![Tag::String(tag.into())]));
     let dimension = game.host.dimension();
     game.host.summon(dimension, TNT, at, nbt);
 }
 
-/// Lights the explosive at `pos` (`removeBlockByPlayer` with nobody).
 fn light(game: &mut Game, pos: [i32; 3], fuse: Option<i16>) {
     let id = game.native_block(pos);
     let own = match kind(&id) {
@@ -106,7 +99,6 @@ fn light(game: &mut Game, pos: [i32; 3], fuse: Option<i16>) {
     game.play_sound("minecraft:entity.tnt.primed", at, 1.0, 1.0);
 }
 
-/// What another blast sets off burns short.
 pub fn caught(game: &mut Game, pos: [i32; 3], id: &str) -> bool {
     let fuse = match kind(id) {
         Some(kind) => {
@@ -134,7 +126,6 @@ pub fn solid(game: &Game, pos: [i32; 3]) -> bool {
     state.and_then(|state| states.is_solid_render(state)) == Some(true)
 }
 
-/// The block a stick of dynamite hangs on.
 fn holder(game: &Game, pos: [i32; 3]) -> Option<[i32; 3]> {
     let facing = game.native_block_property(pos, "facing")?;
     let mut all = Direction::ALL.into_iter();
@@ -143,7 +134,6 @@ fn holder(game: &Game, pos: [i32; 3]) -> Option<[i32; 3]> {
     Some([pos[0] - x, pos[1] - y, pos[2] - z])
 }
 
-/// Lights what has power, and what lost the block it hung on.
 pub fn tick(host: &mut dyn ServerHost) {
     let waiting = CHECK.lock().map(|mut check| std::mem::take(&mut *check));
     for (dimension, pos) in waiting.unwrap_or_default() {
@@ -153,8 +143,7 @@ pub fn tick(host: &mut dyn ServerHost) {
         let mut game = Game::at(host, level);
         let fallen = holder(&game, pos).is_some_and(|at| !solid(&game, at));
         let powered = game.native_neighbor_signal(pos) > 0;
-        // `BlockDynamite.a`: a stick that gets power primes with `c()`, fuse 40; one that lost its
-        // hold primes with `k()`, fuse 5 (`light`'s own).
+
         let stick = matches!(game.native_block(pos).as_str(), STICK | LINKED);
         if powered || fallen {
             light(&mut game, pos, (stick && powered).then_some(40));
@@ -168,7 +157,6 @@ impl BlockPart for Explosive {
         check(event.dimension, event.pos);
     }
 
-    /// Not the rule of the flower a stick is made like: `tick` lights what lost its hold.
     fn can_survive(&self, _: &dyn LevelHost, _: &mut CanSurviveEvent) -> Option<bool> {
         Some(true)
     }
@@ -191,7 +179,7 @@ impl BlockPart for Explosive {
     ) -> Option<InteractionResult> {
         let held = event.click.stack?;
         let game = Game::new(host)?;
-        // `BlockITNT` alone takes a lighter: a dynamite stick wants redstone or the remote.
+
         let takes_flint = matches!(self.0, ITNT | NUKE);
         if game.item_id(held.item()) != "minecraft:flint_and_steel" || !takes_flint {
             return None;
@@ -203,14 +191,12 @@ impl BlockPart for Explosive {
     }
 }
 
-/// The blast of a lit one whose fuse ends in this tick. The game's own explosion does not say which
-/// entity it comes from, and the entity is gone when it is told, so the mod's goes off here instead.
 fn burst(host: &mut dyn ServerHost, entity: EntityRef, kind: &Kind) {
     let Some(center) = entity.position(&*host) else {
         return;
     };
     entity.discard(host);
-    // `EntityIC2Explosive`'s place is its middle, half its height up.
+
     let center = [center[0], center[1] + 0.5, center[2]];
     let allowed = host.game_rule("minecraft:tnt_explodes");
     if matches!(allowed, Ok(GameRuleValue::Bool(false))) {
@@ -225,8 +211,6 @@ fn burst(host: &mut dyn ServerHost, entity: EntityRef, kind: &Kind) {
     blast::explode(&mut game, center, &kind.charge);
 }
 
-/// A lit one's tick: the mod's own blast when the fuse ends. `EntityStickyDynamite` stays where it
-/// hits, and burns four times as fast there.
 pub fn fly(host: &mut dyn ServerHost, event: &mut EntityTickPreEvent<'_>) {
     if event.kind != TNT {
         return;
@@ -267,7 +251,6 @@ pub fn fly(host: &mut dyn ServerHost, event: &mut EntityTickPreEvent<'_>) {
     }
 }
 
-/// `EntityNuke`: a wrench takes the lit nuke away, for one use.
 pub fn defuse(
     host: &mut dyn ServerHost,
     event: &EntityInteractEvent<'_>,
@@ -297,7 +280,7 @@ struct Dynamite {
 
 #[mod_api::horizon_part]
 impl ItemPart for Dynamite {
-    /// Plain dynamite goes on the face it is used on.
+
     fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let HostSide::Server(host) = host else {
             return None;
@@ -340,7 +323,6 @@ impl ItemPart for Dynamite {
     }
 }
 
-/// `ItemRemote`.
 struct Remote;
 
 fn places(item: &ItemStack) -> Vec<[i32; 3]> {

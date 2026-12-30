@@ -1,8 +1,5 @@
-//! `TileEntityElectricMachine#setOverclockRates`: the upgrade counts give the machine's rates.
-
 use super::Kind;
 
-/// Upgrade counts: the stack sizes summed per kind over the four upgrade slots.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Counts {
     pub overclockers: u32,
@@ -10,29 +7,26 @@ pub struct Counts {
     pub storage: u32,
 }
 
-/// The rates `setOverclockRates` derives. None of them is saved.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rates {
-    /// `energyConsume`: EU per tick.
+
     pub eu_per_tick: i32,
-    /// `operationLength`: ticks per operation.
+
     pub length: i32,
-    /// `maxInput`: the largest safe packet.
+
     pub max_in: i32,
-    /// `maxEnergy`: the buffer size.
+
     pub capacity: i32,
-    /// `tier`: `transformers + 1`.
+
     pub tier: i32,
 }
 
-/// `overclockerCount` is clamped to this.
 pub const MAX_OVERCLOCKERS: u32 = 32;
-/// `transformerCount` is clamped to this.
+
 pub const MAX_TRANSFORMERS: u32 = 10;
-/// EU of buffer per storage upgrade.
+
 const STORAGE_STEP: i64 = 10_000;
 
-/// `setOverclockRates`: the rates for `kind` with these upgrade counts.
 pub fn rates(kind: Kind, counts: Counts) -> Rates {
     let overclockers = counts.overclockers.min(MAX_OVERCLOCKERS);
     let transformers = counts.transformers.min(MAX_TRANSFORMERS);
@@ -55,8 +49,6 @@ pub fn rates(kind: Kind, counts: Counts) -> Rates {
     }
 }
 
-/// `progress = round(previousProgress * operationLength)`: keeps the fraction done when the
-/// length changes. `old_length` 0 means nothing was running.
 pub fn rescale_progress(progress: i32, old_length: i32, new_length: i32) -> i32 {
     if old_length <= 0 {
         return 0;

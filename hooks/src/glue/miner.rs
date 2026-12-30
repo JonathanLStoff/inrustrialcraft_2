@@ -1,6 +1,3 @@
-//! The miner and the pump (`TileEntityMiner`, `TileEntityPump`): their slots are the game's items,
-//! their state and charge are saved with them, and the rules are in `ic2::field::miner`.
-
 use super::fields::{self, FieldWorld};
 use super::{eu, kit};
 use ic2::Stack as Item;
@@ -10,15 +7,14 @@ use mod_api::*;
 use rekkit_hooks::page::Page;
 use rekkit_hooks::{Entity, Game, machine};
 
-/// The miner's slots (`ContainerMiner`): discharge, scanner, pipes, drill.
 const DISCHARGE: usize = 0;
 const SCANNER: usize = 1;
 const PIPES: usize = 2;
 const DRILL: usize = 3;
-/// The pump's slots (`ContainerPump`): cell, discharge.
+
 const CELL: usize = 0;
 const PUMP_DISCHARGE: usize = 1;
-/// The Java's `pumpCharge * 41 / 200`: the charge the pump's level is drawn at.
+
 const PUMP_CHARGE_SCALE: i32 = 200;
 
 pub fn register(r: &mut dyn Registrar) {
@@ -42,7 +38,6 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// Whether slot `slot` of the miner or the pump takes the item from a player.
 pub fn takes(name: &str, slot: usize, id: &str) -> bool {
     match (name, slot) {
         ("miner", DISCHARGE) => kit::is_battery(id),
@@ -143,7 +138,6 @@ impl BlockEntityPart for MachineBlock {
         })
     }
 
-    /// `GuiMiner#a` / `GuiPump#a`: the energy bolt, and for the pump the level and the tank.
     fn screen_draw_v2(&self, _: &dyn ClientHost, event: &mut ScreenDrawV2Event<'_>) {
         let at = |i: usize| event.data.get(i).copied().unwrap_or(0);
         match self.0 {
@@ -166,7 +160,7 @@ impl BlockEntityPart for MachineBlock {
                 );
                 kit::bolt(&mut page, [62.0, 36.0], at(0));
                 let level = at(1) as f32;
-                // The Java's order: the level line, then the water rising to it, then the tank's frame.
+
                 page.part([99.0, 61.0 - level], [176.0, 55.0], [12.0, 5.0]);
                 if level > 0.0 {
                     page.part([99.0, 66.0 - level], [176.0, 14.0], [12.0, level]);
@@ -178,7 +172,6 @@ impl BlockEntityPart for MachineBlock {
     }
 }
 
-/// The charged item of a slot, with the charge it holds.
 fn charged(game: &Game, item: &Option<ItemStack>) -> Option<Charged> {
     item.as_ref().map(|item| Charged {
         stack: fields::seen(game, item),
@@ -186,7 +179,6 @@ fn charged(game: &Game, item: &Option<ItemStack>) -> Option<Charged> {
     })
 }
 
-/// Writes a charged item back into its slot.
 fn put_charged(game: &Game, slot: &mut Option<ItemStack>, charged: &Option<Charged>) {
     *slot = charged.as_ref().and_then(|c| {
         let mut item = fields::engine(game, &c.stack)?;
@@ -195,7 +187,6 @@ fn put_charged(game: &Game, slot: &mut Option<ItemStack>, charged: &Option<Charg
     });
 }
 
-/// Writes a plain stack back into its slot.
 fn put_plain(game: &Game, slot: &mut Option<ItemStack>, stack: &Option<Item>) {
     *slot = stack.as_ref().and_then(|s| fields::engine(game, s));
 }

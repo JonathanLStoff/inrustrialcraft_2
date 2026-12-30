@@ -1,14 +1,9 @@
-//! Seeds (`ItemCropSeed`, `BaseSeed`, `IC2Crops.registerBaseSeeds`) and the cropnalyzer's
-//! scan levels, costs and texts (`HandHeldCropnalyzer`, `GuiCropnalyzer`).
-
 use super::cards::{self, Card};
 use super::plant::{roll, Rng};
 use serde::{Deserialize, Serialize};
 
-/// The crop seed item (`ItemCropSeed`); its NBT is `Seed`.
 pub const SEED_ITEM: &str = "inrustrialcraft_2:unknown_seeds";
 
-/// The NBT of a crop seed: the card name (`id`), and the stats and scan level.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Seed {
     pub card: String,
@@ -18,7 +13,6 @@ pub struct Seed {
     pub scan: i32,
 }
 
-/// An item stack as the crops hand it out: a seed carries its `Seed`, anything else none.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Stack {
     pub item: String,
@@ -27,7 +21,7 @@ pub struct Stack {
 }
 
 impl Stack {
-    /// A stack of a plain item (no seed NBT).
+
     pub fn plain(item: &str, count: i32) -> Self {
         Self {
             item: item.to_string(),
@@ -37,8 +31,6 @@ impl Stack {
     }
 }
 
-/// `BaseSeed` as `IC2Crops.registerBaseSeeds` gives it: the vanilla item that plants a card.
-/// The stat order is `size, growth, gain, resistance` (from the constructor and the calls).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct BaseSeed {
     pub item: &'static str,
@@ -50,7 +42,6 @@ pub struct BaseSeed {
     pub stack_size: i32,
 }
 
-/// Every registered base seed.
 pub const BASE_SEEDS: &[BaseSeed] = &[
     BaseSeed {
         item: "minecraft:wheat_seeds",
@@ -124,7 +115,7 @@ pub const BASE_SEEDS: &[BaseSeed] = &[
         resistance: 0,
         stack_size: 1,
     },
-    // Flower block items; the Java names the red flower block for the rose card.
+
     BaseSeed {
         item: "minecraft:poppy",
         card: "rose",
@@ -163,12 +154,10 @@ pub const BASE_SEEDS: &[BaseSeed] = &[
     },
 ];
 
-/// The base seed for this item, if any.
 pub fn base_seed(item: &str) -> Option<&'static BaseSeed> {
     BASE_SEEDS.iter().find(|b| b.item == item)
 }
 
-/// `generateSeeds`: the vanilla seed when the stats are all 1 or less (`low_seed`), else a crop seed.
 pub fn seed_drop(
     card: &Card,
     growth: i32,
@@ -200,7 +189,6 @@ pub fn seed_drop(
     }
 }
 
-/// The lang key of a seed's name (`ItemCropSeed.d`).
 pub fn name_key(seed: Option<&Seed>) -> String {
     match seed {
         None => "item.cropSeedUn".to_string(),
@@ -213,7 +201,6 @@ pub fn name_key(seed: Option<&Seed>) -> String {
     }
 }
 
-/// The tooltip (`ItemCropSeed`, from scan 4): growth, gain and resistance.
 pub fn tooltip(seed: &Seed) -> Vec<String> {
     if seed.scan < 4 {
         return Vec::new();
@@ -225,7 +212,6 @@ pub fn tooltip(seed: &Seed) -> Vec<String> {
     ]
 }
 
-/// The energy one scan step at `level` costs (`energyForLevel`); `None` at level 4, where the seed only moves.
 pub fn scan_charge(level: i32) -> Option<i32> {
     match level {
         4 => None,
@@ -241,7 +227,6 @@ const ROMAN: [&str; 16] = [
     "XVI",
 ];
 
-/// `getSeedTier`: the tier as a Roman numeral, `"0"` outside 1-16.
 pub fn tier_text(tier: i32) -> &'static str {
     if (1..=16).contains(&tier) {
         ROMAN[(tier - 1) as usize]
@@ -250,7 +235,6 @@ pub fn tier_text(tier: i32) -> &'static str {
     }
 }
 
-/// `TileEntityCrop.getScanned()`: `None` (shown as "Unknown Crop") for an empty spot or scan 0.
 pub fn scanned_text(
     card: Option<&Card>,
     growth: i32,
@@ -272,7 +256,6 @@ pub fn scanned_text(
     })
 }
 
-/// The cropnalyzer's fixed labels (`GuiCropnalyzer`).
 pub const LABELS: [&str; 6] = [
     "UNKNOWN",
     "Tier: ",

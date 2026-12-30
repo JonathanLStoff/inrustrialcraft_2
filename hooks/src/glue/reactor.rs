@@ -1,5 +1,3 @@
-//! The nuclear reactor and its chambers (`TileEntityNuclearReactor`, `TileEntityReactorChamber`).
-
 use super::blast::{self, Charge};
 use super::{eu, kit, net};
 use ic2::Direction;
@@ -15,9 +13,9 @@ const CHAMBER: &str = "inrustrialcraft_2:reactor_chamber";
 const SIZE: [f32; 2] = [176.0, 222.0];
 const ROWS: usize = 6;
 const COLUMNS: usize = 9;
-/// `getTickRate`.
+
 const EVERY: i64 = 20;
-/// `energyGeneratorNuclear`: EU for each pulse.
+
 const EU_PER_PULSE: i32 = 5;
 
 pub fn register(r: &mut dyn Registrar) {
@@ -87,7 +85,6 @@ impl BlockEntityPart for ReactorBlock {
         event.ticks = true;
     }
 
-    /// While the reactor makes power: its loop, and the geiger counter by how much.
     fn block_entity_client_tick(
         &self,
         host: &mut dyn ClientHost,
@@ -141,8 +138,7 @@ impl BlockEntityPart for ReactorBlock {
             .map_or(COLUMNS as f32, |&columns| columns as f32);
         let texture = "inrustrialcraft_2:gui/gui6by9";
         let mut page = Page::new(event.draw, event.origin, texture, SIZE);
-        // The original has a panel for each width; the slots of this one stand still, so the
-        // columns that no chamber opens are covered.
+
         let closed = (COLUMNS as f32 - columns) * 18.0;
         if closed > 0.0 {
             page.fill([7.0 + 18.0 * columns, 17.0, closed, 108.0], 0xFFC6_C6C6);
@@ -193,7 +189,6 @@ fn write(game: &Game, entity: &mut Entity, before: &Grid, grid: &Grid) {
     }
 }
 
-/// `TileEntityNuclearReactor#g`.
 fn tick(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
     let mut state = machine::load::<Reactor>(&entity.nbt).unwrap_or_default();
     let chambers = beside(game, pos, CHAMBER);
@@ -258,13 +253,11 @@ fn chance(game: &mut Game, chance: f32) -> bool {
     (kit::roll(game, 10_000) as f32) / 10_000.0 <= chance
 }
 
-/// `getRandCoord`: a place near the reactor that is not its own.
 fn near(game: &mut Game, pos: [i32; 3], radius: i32) -> Option<[i32; 3]> {
     let at = pos.map(|c| c + kit::roll(game, 2 * radius as u32 + 1) as i32 - radius);
     (at != pos).then_some(at)
 }
 
-/// What a hot hull does to the world around it.
 fn hurt(game: &mut Game, pos: [i32; 3], effect: &HullEffect) {
     match *effect {
         HullEffect::Explode => {}
@@ -283,7 +276,7 @@ fn hurt(game: &mut Game, pos: [i32; 3], effect: &HullEffect) {
             if game.native_block(at) == "minecraft:air" {
                 game.set_block(at, "minecraft:fire");
             } else if hard.is_some_and(|hard| hard <= -1.0) {
-                // As the original has it: only what cannot be mined melts.
+
                 game.set_block(at, "minecraft:lava");
                 game.native_set_block_property(at, "level", "15");
             }
@@ -364,7 +357,6 @@ impl BlockEntityPart for ChamberBlock {
         Some(Compound::default())
     }
 
-    /// A chamber stands by one reactor, or not at all.
     fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>) {
         let pos = event.pos;
         if let Some(mut game) = Game::new(host)

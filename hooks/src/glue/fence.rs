@@ -1,12 +1,9 @@
-//! The iron fence (`BlockPoleFence`): a lone post is a pole. One that a magnetizer raised lifts who
-//! touches it in metal boots, and each such tick takes one from its state.
-
 use mod_api::*;
 use rekkit_hooks::Game;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 const FENCE: &str = "inrustrialcraft_2:iron_fence";
-/// `IMetalArmor`, and the game's own iron, gold and chain boots.
+
 const BOOTS: [&str; 7] = [
     "minecraft:iron_boots",
     "minecraft:golden_boots",
@@ -17,7 +14,6 @@ const BOOTS: [&str; 7] = [
     "inrustrialcraft_2:static_boots",
 ];
 
-/// Whether this client's player wears metal boots.
 static SHOD: AtomicBool = AtomicBool::new(false);
 
 pub fn register(r: &mut dyn Registrar) {
@@ -31,7 +27,6 @@ pub fn boots(host: &dyn ClientHost) {
     SHOD.store(shod, Ordering::Relaxed);
 }
 
-/// Takes one from the state of each raised pole `player` touches in metal boots.
 pub fn tick(host: &mut dyn ServerHost, player: PlayerRef) {
     let Some(mut game) = Game::new(host) else {
         return;
@@ -45,7 +40,7 @@ pub fn tick(host: &mut dyn ServerHost, player: PlayerRef) {
     let Some(at) = entity.position(&*game.host) else {
         return;
     };
-    // The player's box, a hair smaller, as the original's collision walk takes it.
+
     let [low, high] = [
         [at[0] - 0.299, at[1] + 0.001, at[2] - 0.299],
         [at[0] + 0.299, at[1] + 1.799, at[2] + 0.299],
@@ -103,7 +98,7 @@ impl BlockPart for Fence {
         let Some(who) = level.swept_entity() else {
             return;
         };
-        // Who sneaks holds on (`ah()`).
+
         let sneaks = who.shift_key_down;
         let [mx, mut my, mz] = who.velocity;
         let mut held = false;
@@ -123,7 +118,7 @@ impl BlockPart for Fence {
         } else {
             return;
         }
-        // Writes go with an effect; this one does nothing to who is not cold.
+
         let anchor = InsideEffect::ClearFreeze;
         event.run_before(anchor, EntityWrite::SetMovement([mx, my, mz]));
         if held {

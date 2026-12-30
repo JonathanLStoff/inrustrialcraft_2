@@ -1,5 +1,3 @@
-//! Consumables and small tools: the scrap box, and the empty cell that takes water or lava.
-
 use super::{barrel, kit};
 use mod_api::*;
 use rekkit_hooks::{Game, bridge};
@@ -8,11 +6,9 @@ const SCRAP_BOX: &str = "inrustrialcraft_2:scrap_box";
 const EMPTY_CELL: &str = "inrustrialcraft_2:empty_cell";
 const WATER_CELL: &str = "inrustrialcraft_2:water_cell";
 const LAVA_CELL: &str = "inrustrialcraft_2:lava_cell";
-/// `ItemCell`: how far a click reaches for a water or lava source, in blocks.
+
 const REACH: f64 = 5.0;
 
-/// The drops of `ItemScrapbox#init` with their weights, in the original's order. The machines that
-/// spill scrap boxes and the dispenser use the same table.
 pub(super) const DROPS: &[(&str, f32)] = &[
     ("minecraft:wooden_hoe", 5.01),
     ("minecraft:dirt", 5.0),
@@ -58,7 +54,6 @@ pub(super) const DROPS: &[(&str, f32)] = &[
     ("inrustrialcraft_2:tin_ore", 0.7),
 ];
 
-/// One of `ItemScrapbox#getDrop`'s rolls: 2^24 steps across the total weight.
 const STEPS: u32 = 1 << 24;
 
 pub fn register(r: &mut dyn Registrar) {
@@ -89,7 +84,6 @@ impl ItemPart for ScrapBox {
     }
 }
 
-/// `ItemScrapbox#getDrop`: the first drop whose running weight reaches the roll.
 pub(super) fn drop(game: &mut Game) -> Option<&'static str> {
     let total: f32 = DROPS.iter().map(|&(_, weight)| weight).sum();
     let roll = kit::roll(game, STEPS) as f32 / STEPS as f32 * total;
@@ -109,7 +103,7 @@ const DARK_COFFEE: &str = "inrustrialcraft_2:dark_coffee";
 const MILK_COFFEE: &str = "inrustrialcraft_2:coffee_with_milk";
 const TERRA_WART: &str = "inrustrialcraft_2:terra_wart";
 const FILLED_TIN: &str = "inrustrialcraft_2:filled_tin_can";
-/// What the terra wart ends (`ItemTerraWart`).
+
 const CURED: [&str; 5] = [
     "minecraft:nausea",
     "minecraft:mining_fatigue",
@@ -118,14 +112,12 @@ const CURED: [&str; 5] = [
     "minecraft:weakness",
 ];
 
-/// The kind of a filled can (`canner::can_kind`).
 pub fn can_kind(can: &ItemStack) -> i32 {
     let data = bridge::custom_data(can);
     let kind = data.get(super::canner::CAN_KIND);
     kind.and_then(|kind| kind.parse().ok()).unwrap_or(0)
 }
 
-/// `ItemTinCan`: a heart back, and the effect of the food that was canned.
 pub fn canned(game: &mut Game, living: LivingRef, kind: i32) {
     living.heal(game.host, 2.0);
     let effects: &[(&str, i32, i32)] = match kind {
@@ -145,7 +137,6 @@ pub fn canned(game: &mut Game, living: LivingRef, kind: i32) {
     }
 }
 
-/// A can of what was bad food says so.
 struct TinCan;
 
 #[mod_api::horizon_part]
@@ -157,8 +148,7 @@ impl ItemPart for TinCan {
         }
     }
 }
-/// What a drink or a food does once it is finished (`onFoodEaten`): its effects come now, not when
-/// the use starts. The eaten item's nutrition is its food component's, the game's.
+
 pub fn finished(host: &mut dyn ServerHost, stack: &ItemStack) {
     let Some(player) = host.acting_player() else {
         return;
@@ -187,8 +177,6 @@ pub fn finished(host: &mut dyn ServerHost, stack: &ItemStack) {
     }
 }
 
-/// `ItemMugCoffee.onFoodEaten`: speed and haste go up, the cold coffee (meta 0) less; a strong one
-/// (meta 2) two levels less. From level 3 it brings nausea, from 4 instant damage.
 fn coffee(game: &mut Game, living: LivingRef, meta: i32) {
     let max = match meta {
         0 => 1,
@@ -210,8 +198,6 @@ fn coffee(game: &mut Game, living: LivingRef, meta: i32) {
     }
 }
 
-/// `ItemMugCoffee.amplifyEffect`: one level more up to `max`, and time added; a new effect lasts 300
-/// ticks. Returns the level the effect is at now.
 fn amplify(game: &mut Game, living: LivingRef, key: &str, meta: i32, max: i32) -> i32 {
     let Some((duration, amplifier)) = current(game, living, key) else {
         give(game, living, key, 300, 0);
@@ -227,7 +213,6 @@ fn amplify(game: &mut Game, living: LivingRef, key: &str, meta: i32, max: i32) -
     amplifier
 }
 
-/// The ticks left and the amplifier of effect `key` on `living`; None when it has none.
 pub fn current(game: &Game, living: LivingRef, key: &str) -> Option<(i32, i32)> {
     let key = game.host.effect_key(key)?;
     living
@@ -237,7 +222,6 @@ pub fn current(game: &Game, living: LivingRef, key: &str) -> Option<(i32, i32)> 
         .map(|effect| (effect.duration, effect.amplifier))
 }
 
-/// Gives `living` effect `key` for `duration` ticks at `amplifier`, replacing any it has.
 pub fn give(game: &mut Game, living: LivingRef, key: &str, duration: i32, amplifier: i32) {
     if let Some(key) = game.host.effect_key(key) {
         let effect = ActiveEffect::new(key, duration, amplifier, false, true, true);
@@ -249,7 +233,7 @@ struct EmptyCell;
 
 #[mod_api::horizon_part]
 impl ItemPart for EmptyCell {
-    /// `ItemCell#func_77659_a`: the water or lava source the player looks at becomes a cell of it.
+
     fn use_item(&self, host: HostSide, event: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
         let HostSide::Server(host) = host else {
             return None;
@@ -266,8 +250,6 @@ impl ItemPart for EmptyCell {
     }
 }
 
-/// The first water or lava source the view runs into within `REACH`, with the cell it fills. The
-/// ray is walked in twentieths of a block; any other solid block in the way stops it.
 fn aimed(game: &Game, [eye, view]: [[f64; 3]; 2]) -> Option<([i32; 3], &'static str)> {
     let mut last = None;
     for step in 0..=(REACH * 20.0) as i32 {

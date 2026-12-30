@@ -1,23 +1,17 @@
-//! `WorldGenRubTree`: the rubber tree, grown from a sapling or with the world.
-
-/// What the tree asks of the place it grows in.
 pub trait Ground {
     fn air(&mut self, pos: [i32; 3]) -> bool;
-    /// A random number under `n`.
+
     fn roll(&mut self, n: u32) -> u32;
-    /// Rubber wood, with a hole full of resin on one of the four sides.
+
     fn wood(&mut self, pos: [i32; 3], hole: Option<&'static str>);
-    /// Leaves so many blocks from the wood.
+
     fn leaves(&mut self, pos: [i32; 3], distance: u32);
 }
 
-/// The sides a hole can be on, as the original numbers them.
 const SIDES: [&str; 4] = ["north", "south", "west", "east"];
-/// The room a tree looks for.
+
 const TALLEST: i32 = 8;
 
-/// `grow`, from the place of the lowest wood. The caller has seen to the soil, and that the
-/// place itself is free or the sapling's.
 pub fn grow(ground: &mut dyn Ground, [x, y, z]: [i32; 3]) -> bool {
     let mut room = 1;
     while room < TALLEST && ground.air([x, y + room, z]) {
@@ -50,7 +44,6 @@ pub fn grow(ground: &mut dyn Ground, [x, y, z]: [i32; 3]) -> bool {
     true
 }
 
-/// The leaves around one piece of the trunk: never at the corners, at the edge with luck.
 fn crown(ground: &mut dyn Ground, [x, y, z]: [i32; 3], odds: u32) {
     for dx in -2_i32..=2 {
         for dz in -2_i32..=2 {

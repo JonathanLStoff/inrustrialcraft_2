@@ -1,7 +1,3 @@
-//! The booze barrel (`BlockBarrel`, `TileEntityBarrel`): it takes water, wheat, hops and sugar cane,
-//! ages them, gives a mug of booze at its treetap, and drops its booze when it is broken. The booze
-//! and the empty mug are items of their own; what a barrel holds is the item's value.
-
 use super::{consumables, kit};
 use ic2::barrel::{self, Barrel, Offer, Potion, Step};
 use mod_api::*;
@@ -34,7 +30,6 @@ pub fn register(r: &mut dyn Registrar) {
     r.item_part(mug, Mug);
 }
 
-/// What a barrel holds, as the item's value (`calculateMetaValue`), and back again.
 pub fn value_of(item: &ItemStack) -> i32 {
     bridge::custom_data(item)
         .get(VALUE)
@@ -47,14 +42,12 @@ fn with_value(item: &mut ItemStack, value: i32) {
     bridge::set_custom_data(item, &entry, None);
 }
 
-/// A stack of `id` carrying `value`.
 fn valued(game: &Game, id: &str, value: i32) -> Option<ItemStack> {
     let mut item = game.engine(&kit::made(id, 1))?;
     with_value(&mut item, value);
     Some(item)
 }
 
-/// The barrel at `pos`; None when there is no barrel block entity there.
 fn load(game: &mut Game, pos: [i32; 3]) -> Option<Barrel> {
     game.native_with_mod_block_entity(pos, |entity| {
         machine::load::<Barrel>(&entity.nbt).unwrap_or_default()
@@ -75,7 +68,6 @@ fn store(game: &mut Game, pos: [i32; 3], barrel: &Barrel) {
     }
 }
 
-/// `TileEntityBarrel` side numbers: down, up, north, south, west, east.
 fn side_of(face: [i32; 3]) -> i32 {
     match face {
         [0, -1, 0] => 0,
@@ -98,7 +90,6 @@ fn offer_of(id: &str) -> Option<Offer> {
     })
 }
 
-/// Sets the item in the player's main hand; None clears it.
 fn hold(game: &mut Game, item: Option<ItemStack>) {
     let Some(living) = kit::player(game) else {
         return;
@@ -108,7 +99,6 @@ fn hold(game: &mut Game, item: Option<ItemStack>) {
     }
 }
 
-/// A barrel ages a tick; the block entity is saved when its state changed.
 fn tick_barrel(_: &mut Game, _: [i32; 3], entity: &mut Entity) {
     let mut barrel: Barrel = machine::load(&entity.nbt).unwrap_or_default();
     let before = barrel.clone();
@@ -122,7 +112,7 @@ struct BarrelBlock;
 
 #[mod_api::horizon_part]
 impl BlockPart for BarrelBlock {
-    /// `TileEntityBarrel.rightclick` and `useTreetapOn`: a held item goes in or a treetap is set.
+
     fn use_item_on(
         &self,
         host: &mut dyn ServerHost,
@@ -171,8 +161,6 @@ impl BlockPart for BarrelBlock {
         used.then_some(InteractionResult::Success)
     }
 
-    /// `BlockBarrel.breakBlock`: a treetap comes out and the barrel stays; otherwise the barrel
-    /// drops with its booze and a scaffold stays.
     fn on_destroyed_by_player(
         &self,
         host: &mut dyn ServerHost,
@@ -213,7 +201,6 @@ impl BlockEntityPart for BarrelBlock {
     }
 }
 
-/// The barrel item: placed on a scaffold it becomes a barrel with the item's booze.
 struct BarrelItem;
 
 #[mod_api::horizon_part]
@@ -222,8 +209,6 @@ impl ItemPart for BarrelItem {
         *event.name = Some(Text::literal(barrel::barrel_name(value_of(event.stack))));
     }
 
-    /// `ItemBarrel.onItemUse`: the scaffold clicked becomes the barrel.
-    /// Anywhere else it fails, or the game would place it as it does any block.
     fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let HostSide::Server(host) = host else {
             return Some(InteractionResult::Fail);
@@ -254,7 +239,6 @@ impl ItemPart for Booze {
     }
 }
 
-/// `ItemBooze.onFoodEaten`, run when the mug is finished (`consumables::finished`): its effects.
 pub fn drink(game: &mut Game, living: LivingRef, value: i32) {
     if let Some((hunger, saturation)) = barrel::feeds(value)
         && let Some(player) = game.player.and_then(|id| game.host.player(id))
@@ -295,12 +279,11 @@ fn drink_step(game: &mut Game, living: LivingRef, step: Step) {
     consumables::give(game, living, potion.key(), duration, amplifier);
 }
 
-/// The empty mug: filled at a barrel's treetap, from the side the treetap is in.
 struct Mug;
 
 #[mod_api::horizon_part]
 impl ItemPart for Mug {
-    /// `ItemMug.onItemUse`: a mug under the barrel's treetap takes a litre of booze.
+
     fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let HostSide::Server(host) = host else {
             return None;

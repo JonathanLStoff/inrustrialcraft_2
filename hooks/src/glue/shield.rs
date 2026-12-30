@@ -1,6 +1,3 @@
-//! What the NanoSuit, the QuantumSuit and the hazmat suit take of a hit or a fall. Those hooks cannot
-//! read what is worn, so each player tick notes it here, and pays what the last hits cost.
-
 use super::kit;
 use ic2::gear::combat::{self, Piece, Slot, Source};
 use mod_api::*;
@@ -21,7 +18,6 @@ const HAZMAT: [&str; 4] = [
 ];
 const HAZMAT_MAX: i32 = 64;
 
-/// One worn piece: what is left of it, and what hits have cost it since the last tick.
 #[derive(Clone, Copy)]
 enum Worn {
     Suit {
@@ -39,11 +35,10 @@ enum Worn {
 #[derive(Default)]
 struct Player {
     worn: [Option<Worn>; 4],
-    /// Ticks of fire resistance the hazmat helmet owes.
+
     fireproof: Option<(i32, i32)>,
 }
 
-/// By entity id.
 static PLAYERS: Mutex<Option<HashMap<u32, Player>>> = Mutex::new(None);
 
 fn with<R>(entity: u32, f: impl FnOnce(&mut Player) -> R) -> R {
@@ -51,7 +46,6 @@ fn with<R>(entity: u32, f: impl FnOnce(&mut Player) -> R) -> R {
     f(all.get_or_insert_default().entry(entity).or_default())
 }
 
-/// The world is left: entity ids start again.
 pub fn forget() {
     if let Ok(mut all) = PLAYERS.lock() {
         *all = None;
@@ -132,7 +126,6 @@ fn source(kind: &str) -> Source {
     }
 }
 
-/// The sources 1.4.7 lets past armour (`setDamageBypassesArmor`), by their names now.
 fn unblockable(kind: &str) -> bool {
     matches!(
         kind.strip_prefix("minecraft:").unwrap_or(kind),
@@ -155,7 +148,6 @@ fn is_complete(player: &Player) -> bool {
     player.worn.iter().all(hazmat)
 }
 
-/// `Hooks::living_incoming_damage`: the suits' share is taken off before the game's own armour rules.
 pub fn hit(event: &mut LivingIncomingDamageEvent<'_>) {
     if event.kind != "minecraft:player" {
         return;
@@ -210,9 +202,8 @@ pub fn hit(event: &mut LivingIncomingDamageEvent<'_>) {
     }
 }
 
-/// `onEntityLivingFallEvent`: boots that can pay for the whole fall cancel it.
 pub fn fall(event: &mut LivingFallEvent<'_>) {
-    // A shorter one does not hurt.
+
     if event.kind != "minecraft:player" || event.distance < 4.0 {
         return;
     }

@@ -1,6 +1,3 @@
-//! One file for each kind of block. Every part is registered for this mod's own blocks and items,
-//! so no hook ever sees another mod's.
-
 pub mod armour;
 pub mod barrel;
 pub mod blast;
@@ -85,7 +82,6 @@ pub fn register(r: &mut dyn Registrar) {
     toolbox::register(r);
 }
 
-/// Whether slot `slot` of the block `name` takes the item from a player.
 fn slot_takes(name: &str, slot: usize, id: &str) -> bool {
     use ic2::machine::{canner, furnaces, matter};
     const SCRAP: &str = "inrustrialcraft_2:scrap";
@@ -124,7 +120,6 @@ fn slot_takes(name: &str, slot: usize, id: &str) -> bool {
     }
 }
 
-/// The value of a `facing` property, and the name of a side's own property.
 pub const fn label(d: Direction) -> &'static str {
     match d {
         Direction::Down => "down",
@@ -136,7 +131,6 @@ pub const fn label(d: Direction) -> &'static str {
     }
 }
 
-/// `IC2.explodeMachineAt`: the machine is gone, and what stands by it suffers.
 pub fn explode_machine(game: &mut Game, pos: [i32; 3]) {
     let (power, drops) = match game.native_block(pos).as_str() {
         "inrustrialcraft_2:luminator" => (0.5, 0.85),

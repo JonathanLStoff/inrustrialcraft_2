@@ -1,5 +1,3 @@
-//! Electric items, which wear by their charge, and the small things kept in an item's custom data.
-
 use super::kit;
 use ic2::energy::electric_item;
 use mod_api::*;
@@ -22,7 +20,6 @@ pub fn register(r: &mut dyn Registrar) {
     }
 }
 
-/// An electric item's EU, through the stack its place holds (`kit::charge`, `kit::discharge`).
 struct EuHandle {
     place: ItemPlace,
 }
@@ -69,7 +66,6 @@ impl rekkit_hooks::eu::EuItem for EuHandle {
     }
 }
 
-/// How much is left on the bar, from 0 to 1, in the colours of the game's own bar.
 fn bar(left: f32) -> (i32, u32) {
     let left = left.clamp(0.0, 1.0);
     let width = (left * 13.0).round() as i32;
@@ -82,7 +78,6 @@ fn bar(left: f32) -> (i32, u32) {
     (width, rgb)
 }
 
-/// The charge of an electric item, under its name.
 pub fn lines(host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>) {
     let id = event.stack.item().id(host);
     if let Some(spec) = electric_item::spec(&id) {
@@ -116,7 +111,6 @@ pub fn set_flag(item: &mut ItemStack, key: &str, on: bool) {
     bridge::set_custom_data(item, &entry, None);
 }
 
-/// Changes the item in the player's main hand.
 pub fn change_held(game: &mut Game, change: impl FnOnce(&mut ItemStack)) {
     let Some(living) = kit::player(game) else {
         return;
@@ -130,8 +124,6 @@ pub fn change_held(game: &mut Game, change: impl FnOnce(&mut ItemStack)) {
     }
 }
 
-/// `ElectricItem#use`: takes `amount` from the tool in the player's hand, which the pack on their
-/// back fills first; false, with nothing taken, if that is not enough.
 pub fn spend(game: &mut Game, amount: i32) -> bool {
     if game.is_creative() {
         return true;
@@ -151,7 +143,7 @@ pub fn spend(game: &mut Game, amount: i32) -> bool {
     let enough = charge >= amount;
     if enough {
         charge -= amount;
-        // `ElectricItem#use` fills the tool from the pack again after the use.
+
         let Some(refilled) = fill_from_pack(game, &living, spec, charge) else {
             return false;
         };
@@ -165,8 +157,6 @@ pub fn spend(game: &mut Game, amount: i32) -> bool {
     enough
 }
 
-/// `ElectricItem#chargeFromArmor`: the pack on the chest fills a tool of its tier up to the maximum.
-/// None if the pack could not be changed.
 fn fill_from_pack(
     game: &mut Game,
     living: &LivingRef,
@@ -200,8 +190,6 @@ const HOTBAR: usize = 9;
 const SU_TIER: i32 = 1;
 const SU_CAPACITY: i32 = 1000;
 
-/// `ItemBatterySU.a`: right-click charges the electric items in the hotbar (not the battery
-/// itself) by up to 1000 EU in all; the battery is used up if anything took energy.
 struct SingleUse;
 
 #[mod_api::horizon_part]

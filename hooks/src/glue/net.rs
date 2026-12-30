@@ -1,5 +1,3 @@
-//! Sending energy through the cables of the world (`EnergyNet`).
-
 use super::cables;
 use ic2::Direction;
 use ic2::energy::cable::Kind;
@@ -9,13 +7,11 @@ use rekkit_hooks::{Game, eu};
 use std::collections::HashMap;
 use std::sync::{LazyLock, Mutex};
 
-/// The original forgets a source's paths when something on them comes or goes. Here a change is
-/// also found by looking again this often, which covers chunks that load and unload.
 const LOOK_EVERY: i64 = 20;
 
 struct Known {
     at: i64,
-    /// `CHANGES` when the paths were found.
+
     changes: u64,
     packet: i32,
     sides: Vec<Direction>,
@@ -24,14 +20,14 @@ struct Known {
 
 #[derive(Default)]
 struct Net {
-    /// How often a cable or a machine beside one has changed.
+
     changes: u64,
     known: HashMap<(DimensionKey, Pos), Known>,
-    /// The energy that went through each detector cable.
+
     conducted: HashMap<(DimensionKey, Pos), i64>,
-    /// Tiles the EU reader clicked, with the tick their watch ends.
+
     watched: HashMap<(DimensionKey, Pos), i64>,
-    /// The energy each watched tile has emitted and sunken.
+
     totals: HashMap<(DimensionKey, Pos), Totals>,
 }
 
@@ -41,7 +37,6 @@ fn with<R>(f: impl FnOnce(&mut Net) -> R) -> R {
     f(&mut NET.lock().unwrap_or_else(|broken| broken.into_inner()))
 }
 
-/// Something that cables lead to has come, gone or turned.
 pub fn changed() {
     with(|net| net.changes += 1);
 }
@@ -50,17 +45,14 @@ pub fn stopped() {
     with(|net| *net = Net::default());
 }
 
-/// How long a click on a tile keeps it watched by the EU reader, in ticks.
 pub const WATCH: i64 = 1200;
 
-/// What a watched tile has emitted and sunken (`getTotalEnergyEmitted`, `getTotalEnergySunken`).
 #[derive(Clone, Copy, Default)]
 pub struct Totals {
     pub emitted: i64,
     pub sunken: i64,
 }
 
-/// A click of the EU reader: the tile is counted from now on, and its totals so far come back.
 pub fn watch(game: &Game, pos: Pos) -> Totals {
     let key = (game.level.dimension(), pos);
     let until = game.game_time() + WATCH;
@@ -70,7 +62,6 @@ pub fn watch(game: &Game, pos: Pos) -> Totals {
     })
 }
 
-/// Adds to a tile's totals, if the EU reader has clicked it and the watch has not run out.
 fn count(now: i64, key: (DimensionKey, Pos), add: impl FnOnce(&mut Totals)) {
     with(|net| {
         if net.watched.get(&key).is_some_and(|&until| now <= until) {
@@ -79,7 +70,6 @@ fn count(now: i64, key: (DimensionKey, Pos), add: impl FnOnce(&mut Totals)) {
     });
 }
 
-/// `getTotalEnergyConducted` of a detector cable.
 pub fn conducted(game: &Game, pos: Pos) -> i64 {
     let key = (game.level.dimension(), pos);
     with(|net| net.conducted.get(&key).copied().unwrap_or(0))
@@ -105,7 +95,7 @@ impl World for Seen<'_, '_> {
 
 struct Ends<'a, 'b> {
     game: &'a mut Game<'b>,
-    /// The source: what comes back round to it stays in it.
+
     from: Pos,
 }
 
@@ -128,7 +118,6 @@ impl Sinks for Ends<'_, '_> {
     }
 }
 
-/// Sends one packet out of `sides` of the machine at `from`; what nobody took comes back.
 pub fn emit(game: &mut Game, from: Pos, sides: &[Direction], packet: i32) -> i32 {
     let now = game.game_time();
     let key = (game.level.dimension(), from);
@@ -150,7 +139,7 @@ pub fn emit(game: &mut Game, from: Pos, sides: &[Direction], packet: i32) -> i32
     });
     let mut seed = now as u64 ^ (from[0] as u64) << 40 ^ (from[2] as u64) << 20 ^ from[1] as u64;
     let below = |n: usize| {
-        // SplitMix64: only the order in which equal machines are served hangs on it.
+
         seed = seed.wrapping_add(0x9E37_79B9_7F4A_7C15);
         let mixed = (seed ^ seed >> 30).wrapping_mul(0xBF58_476D_1CE4_E5B9);
         (mixed >> 33) as usize % n.max(1)
@@ -196,7 +185,6 @@ pub fn emit(game: &mut Game, from: Pos, sides: &[Direction], packet: i32) -> i32
     left
 }
 
-/// Everyone alive near the cables of `path` gets what their insulation lets through.
 fn shock(game: &Game, path: &Path, energy: i32, all: &mut HashMap<mod_api::EntityRef, i32>) {
     let Some((low, high)) = path.reach() else {
         return;

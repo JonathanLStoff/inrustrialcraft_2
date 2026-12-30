@@ -1,7 +1,3 @@
-//! The toolbox (`ItemToolbox`): used empty, it packs the single items, scaffolds and mining pipes of
-//! the hotbar into itself, and used packed, it gives them back. Its items are kept in its custom
-//! data, as a JSON list; a packed toolbox has damage 1, an unpacked one 0.
-
 use super::items;
 use ic2::barrel;
 use mod_api::*;
@@ -10,11 +6,10 @@ use std::collections::HashMap;
 
 const BOXES: &str = "boxes";
 const PACKED: u32 = 1;
-/// The most items one toolbox holds: the original reads eight boxes back.
+
 const MOST: usize = 8;
 const HOTBAR: usize = 9;
 
-/// A stored stack: item id, count, damage and its other components.
 type Boxed = (String, u32, u32, Option<String>);
 
 pub fn register(r: &mut dyn Registrar) {
@@ -35,7 +30,6 @@ fn set_boxes(item: &mut ItemStack, boxes: &[Boxed]) {
     bridge::set_custom_data(item, &entry, None);
 }
 
-/// `ItemToolbox.pack`: takes what fits from the hotbar into the toolbox in hand.
 fn pack(game: &mut Game, held: &ItemStack) {
     let mut boxes = boxes_of(held);
     let before = boxes.len();
@@ -64,7 +58,6 @@ fn pack(game: &mut Game, held: &ItemStack) {
     }
 }
 
-/// `ItemToolbox.unpack`: gives the stored items back to the player; any that do not fit stay in.
 fn unpack(game: &mut Game, held: &ItemStack) {
     let boxes = boxes_of(held);
     if boxes.is_empty() {

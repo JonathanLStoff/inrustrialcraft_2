@@ -1,6 +1,3 @@
-//! The energy a machine holds, kept apart from its state so that the net can add to it between two
-//! of the machine's ticks.
-
 use super::explode_machine;
 use ic2::Direction;
 use ic2::energy::{Buffer, Injected};
@@ -39,15 +36,12 @@ pub fn store(nbt: &mut Compound, buffer: &Buffer) {
     }
 }
 
-/// Whether the block at a place takes energy by this side of it.
 pub type Takes = fn(&Game, [i32; 3], Side) -> bool;
 
-/// A machine that takes energy by every side.
 pub fn everywhere(_: &Game, _: [i32; 3], _: Side) -> bool {
     true
 }
 
-/// A generator: it only gives.
 pub fn nowhere(_: &Game, _: [i32; 3], _: Side) -> bool {
     false
 }
@@ -92,7 +86,6 @@ impl EuTile for Machine {
     }
 }
 
-/// Joins the blocks of `kind` to the cables of any mod.
 pub fn joins(r: &mut dyn Registrar, kind: &BlockEntityTypeKey, takes: Takes) {
     r.block_entity_capability(&EU, kind, move |_, at| {
         Some(Box::new(Machine { at, takes }))

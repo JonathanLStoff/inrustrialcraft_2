@@ -1,5 +1,3 @@
-//! InrustrialCraft 2 on the engine: it reads the world, lets the `ic2` crate decide and writes it back.
-
 mod glue;
 
 use mod_api::*;
@@ -30,7 +28,6 @@ impl mod_api::Hooks for IndustrialCraft {
         Flow::Continue
     }
 
-    /// Without this the engine tells no entity's tick.
     fn entity_tick_listened(&self, _: &mut dyn ServerHost, event: &mut EntityTickListenedEvent) {
         event.listened = true;
     }

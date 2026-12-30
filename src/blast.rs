@@ -1,27 +1,22 @@
-//! `ExplosionIC2`: rays that lose power to every block on their way.
-
 use std::collections::HashMap;
 
-/// A ray stronger than this leaves nothing of a block to pick up.
 const DROP_LIMIT: f64 = 8.0;
-/// What a ray does at that power, to the living and to their motion.
+
 const DAMAGE_AT_LIMIT: f64 = 32.0;
 const PUSH_AT_LIMIT: f64 = 0.7;
 const SECONDARY_RAYS: u32 = 5;
-/// What air takes from a ray on each step.
+
 const AIR: f64 = 0.5;
 
-/// What the blast asks of the world. Each block is asked for once.
 pub trait Ground {
-    /// The blast resistance of the block (as in `Block#getExplosionResistance`), none for air.
+
     fn resistance(&mut self, pos: [i32; 3]) -> Option<f32>;
-    /// The lowest place a ray reaches, and the first above the world.
+
     fn height(&self) -> (i32, i32);
-    /// A random number from 0 to 1.
+
     fn random(&mut self) -> f64;
 }
 
-/// What the blast did to one of the bodies it was given.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Hit {
     pub damage: i32,
@@ -30,9 +25,9 @@ pub struct Hit {
 
 #[derive(Debug, Default)]
 pub struct Blast {
-    /// The blocks that are gone, and whether they leave anything.
+
     pub broken: Vec<([i32; 3], bool)>,
-    /// For each body, in the order they came in.
+
     pub hits: Vec<Hit>,
 }
 
@@ -41,21 +36,19 @@ struct Rays<'a> {
     height: (i32, i32),
     center: [f64; 3],
     bodies: &'a [[f64; 3]],
-    /// The cube the rays stay in: its lowest corner and its side.
+
     corner: [i32; 3],
     side: usize,
-    /// What each block of it takes from a ray over what air does; not a number until asked for.
+
     seen: Vec<f32>,
     broken: HashMap<[i32; 3], bool>,
     hits: Vec<Hit>,
 }
 
-/// How far a blast of this power can reach.
 pub fn reach(power: f32) -> f64 {
     f64::from(power) / 0.4
 }
 
-/// `doExplosion`, as far as it works out what happens.
 pub fn blast(center: [f64; 3], power: f32, bodies: &[[f64; 3]], ground: &mut dyn Ground) -> Blast {
     if power <= 0.0 {
         return Blast {
@@ -96,7 +89,7 @@ pub fn blast(center: [f64; 3], power: f32, bodies: &[[f64; 3]], ground: &mut dyn
 }
 
 impl Rays<'_> {
-    /// What the block takes from a ray, nothing for air; none outside of the cube.
+
     fn solid(&mut self, block: [i32; 3]) -> Option<f64> {
         let mut index = 0;
         for (at, low) in block.into_iter().zip(self.corner) {
@@ -114,7 +107,6 @@ impl Rays<'_> {
         Some(f64::from(*seen))
     }
 
-    /// `shootRay`.
     fn shoot(&mut self, from: [f64; 3], phi: f64, theta: f64, mut power: f64, hurts: bool) {
         let way = [
             theta.sin() * phi.cos(),
@@ -131,7 +123,7 @@ impl Rays<'_> {
                 return;
             };
             let mut absorbs = AIR + solid;
-            // What nothing breaks is passed through.
+
             let whole = absorbs > 1000.0;
             if whole {
                 absorbs = AIR;
@@ -159,8 +151,6 @@ impl Rays<'_> {
         }
     }
 
-    /// Those within five blocks of a ray. Of all the blows of one moment the hardest counts, as
-    /// what is just hurt takes only what goes beyond that; every one of them pushes.
     fn hurt(&mut self, at: [f64; 3], power: f64) {
         let part = power / DROP_LIMIT;
         for (body, hit) in self.bodies.iter().zip(&mut self.hits) {

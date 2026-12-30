@@ -1,12 +1,9 @@
-//! What the machines make of an item. The table is written by `gen_recipes.py`.
-
 use serde::Deserialize;
 use std::collections::HashSet;
 use std::sync::LazyLock;
 
 use super::Kind;
 
-/// `input` is an item id, or a tag with a `#` before it.
 #[derive(Debug, Deserialize)]
 pub struct Recipe {
     pub input: String,
@@ -25,11 +22,10 @@ struct Table {
 }
 
 static TABLE: LazyLock<Table> = LazyLock::new(|| {
-    // The file is part of the crate: one that does not parse is a fault of the build.
+
     serde_json::from_str(include_str!("recipes.json")).expect("recipes.json")
 });
 
-/// `getResultFor`: the recipe for `count` of `item`; `tagged` tells whether it is in a tag.
 pub fn find(
     kind: Kind,
     item: &str,
@@ -51,7 +47,6 @@ pub fn find(
     })
 }
 
-/// Whether the recycler never makes scrap of `item`.
 pub fn never_scrap(item: &str) -> bool {
     TABLE.recycler_blacklist.contains(item)
 }

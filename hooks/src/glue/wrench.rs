@@ -1,6 +1,3 @@
-//! The wrench and the electric wrench (`ItemToolWrench`, `ItemToolWrenchElectric`) on the mod's
-//! own machines.
-
 use super::{fields, items, kit, label, net};
 use ic2::Direction;
 use mod_api::*;
@@ -8,14 +5,13 @@ use rekkit_hooks::{Game, game};
 
 const WRENCH: &str = "inrustrialcraft_2:wrench";
 const ELECTRIC: &str = "inrustrialcraft_2:electric_wrench";
-/// EU for one point of wear.
+
 const EU_PER_POINT: i32 = 50;
-/// The wear of taking a machine down, and of doing so with nothing lost.
+
 const REMOVE: i32 = 10;
 const LOSSLESS: i32 = 200;
 const MODE: &str = "losslessMode";
 
-/// The blocks a wrench works on, with the chance of getting the block itself (`getWrenchDropRate`).
 pub const BLOCKS: [(&str, f64); 33] = [
     ("generator", 0.9),
     ("geothermal_generator", 0.9),
@@ -81,7 +77,7 @@ impl BlockPart for Wrenched {
         }
         let lossless = id == ELECTRIC && items::flag(held, MODE);
         let mut game = game.with_player(event.click.player, Some(held));
-        // ItemToolWrenchElectric.onItemUseFirst: the mode key (sneak here) makes it no wrench on a block.
+
         if id == ELECTRIC && game.is_sneaking() {
             return None;
         }
@@ -112,7 +108,6 @@ pub fn is_wrench(id: &str) -> bool {
     id == WRENCH || id == ELECTRIC
 }
 
-/// Wears the wrench by `points`; false if the electric one has not the charge.
 pub fn wear(game: &mut Game, id: &str, points: i32) -> bool {
     if id == ELECTRIC {
         return items::spend(game, points * EU_PER_POINT);
@@ -122,8 +117,7 @@ pub fn wear(game: &mut Game, id: &str, points: i32) -> bool {
 }
 
 impl Wrenched {
-    /// Only what gives and takes energy by certain sides turns (`wrenchCanSetFacing`). A sneaking
-    /// player turns the front to the far side.
+
     fn turn(&self, game: &mut Game, pos: [i32; 3], side: Direction, id: &str) -> bool {
         let turns = matches!(self.name, "batbox" | "mfe" | "mfsu" | "energy_o_mat")
             || self.name.ends_with("transformer");
@@ -170,7 +164,7 @@ struct ElectricWrench;
 
 #[mod_api::horizon_part]
 impl ItemPart for ElectricWrench {
-    /// The original asks for its mode key; here the player sneaks.
+
     fn use_item(&self, host: HostSide, event: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
         let HostSide::Server(host) = host else {
             return None;

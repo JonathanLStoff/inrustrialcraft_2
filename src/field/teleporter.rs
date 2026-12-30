@@ -1,35 +1,27 @@
-//! The teleporter, its frequency transmitter, the tesla coil and the magnetizer
-//! (`TileEntityTeleporter`, `ItemFrequencyTransmitter`, `TileEntityTesla`, `TileEntityMagnetizer`).
-
 use super::{neighbours, Body, BodyKind, World};
 use crate::energy::{Buffer, Injected};
 use serde::{Deserialize, Serialize};
 
-/// The iron fence of the magnetizer (`Ic2Items.ironFence`).
 const IRON_FENCE: &str = "inrustrialcraft_2:iron_fence";
-/// The fence state the magnetizer raises to.
+
 const MAGNETIZED: i32 = 15;
 
-/// `TileEntityTeleporter`: the place it sends bodies to. It has no buffer; the storage beside it pays.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Teleporter {
     pub target_set: bool,
     pub target: [i32; 3],
-    /// Blue particles while it works.
+
     pub active: bool,
 }
 
 impl Teleporter {
-    /// `setTarget`.
+
     pub fn set_target(&mut self, at: [i32; 3]) {
         self.target_set = true;
         self.target = at;
     }
 
-    /// `TileEntityTeleporter.tick`: with redstone power and a target, sends the closest body in the
-    /// box x-1..x+2, y..y+3, z-1..z+2 that is not riding anything. A target that is no longer a
-    /// teleporter clears the link. Returns whether a body was sent.
     pub fn tick(&mut self, world: &mut dyn World, pos: [i32; 3]) -> bool {
         self.active = false;
         if !world.powered(pos) || !self.target_set {
@@ -42,7 +34,7 @@ impl Teleporter {
         self.active = true;
         let [x, y, z] = pos.map(f64::from);
         let bodies = world.bodies_in([x - 1.0, y, z - 1.0], [x + 2.0, y + 3.0, z + 2.0]);
-        // Closest to the block's centre column one block up (`m + 1`), as the Java measures it.
+
         let centre = [x, y + 1.0, z];
         let closest = bodies
             .into_iter()
@@ -54,8 +46,6 @@ impl Teleporter {
         }
     }
 
-    /// `teleport(user)`: moves the body to the target when the storage beside the teleporter holds
-    /// the cost. Returns whether it moved.
     pub fn teleport(&self, world: &mut dyn World, pos: [i32; 3], user: &Body) -> bool {
         let [tx, ty, tz] = self.target;
         let [x, y, z] = pos;
@@ -66,7 +56,7 @@ impl Teleporter {
         if weight == 0 {
             return false;
         }
-        // `(int)(weight * (distance + 10) ^ 0.7 * 5)`.
+
         let cost = (f64::from(weight) * (distance + 10.0).powf(0.7) * 5.0) as i32;
         if cost > available(&*world, pos) {
             return false;
@@ -88,9 +78,6 @@ fn distance2(a: [f64; 3], b: [f64; 3]) -> f64 {
     (0..3).map(|i| (a[i] - b[i]).powi(2)).sum()
 }
 
-/// `getWeightOf`: a player is 1000 plus its inventory and worn stacks; an item entity is 100 times
-/// its fill; any other living body is its class weight plus its held and worn stacks. The rider
-/// chain of the Java (a body's vehicles) is the glue's.
 pub fn weight_of(kind: &BodyKind) -> i32 {
     let fills = |fills: &[f64]| fills.iter().map(|fill| (100.0 * fill) as i32).sum::<i32>();
     match kind {
@@ -103,8 +90,6 @@ pub fn weight_of(kind: &BodyKind) -> i32 {
     }
 }
 
-/// The storage beside a teleporter that gives it energy, with what each holds, in the Java's side
-/// order (`getAvailableEnergy`).
 fn sources(world: &dyn World, pos: [i32; 3]) -> Vec<([i32; 3], i32)> {
     neighbours(pos)
         .into_iter()
@@ -117,13 +102,10 @@ fn sources(world: &dyn World, pos: [i32; 3]) -> Vec<([i32; 3], i32)> {
         .collect()
 }
 
-/// `getAvailableEnergy`: everything the storage beside the teleporter holds.
 fn available(world: &dyn World, pos: [i32; 3]) -> i32 {
     sources(world, pos).iter().map(|&(_, stored)| stored).sum()
 }
 
-/// `consumeEnergy`: the cost is drained from the storage beside the teleporter, each giving an
-/// even share of what is still owed (the last ones give what is left).
 fn consume(world: &mut dyn World, pos: [i32; 3], cost: i32) {
     let found = sources(&*world, pos);
     let mut left = cost;
@@ -139,7 +121,6 @@ fn consume(world: &mut dyn World, pos: [i32; 3], cost: i32) {
     }
 }
 
-/// The link a frequency transmitter keeps in its item data (`targetSet`, `targetX/Y/Z`).
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Transmitter {
@@ -148,8 +129,7 @@ pub struct Transmitter {
 }
 
 impl Transmitter {
-    /// `onItemUseFirst` on a teleporter: links the transmitter to it, or joins the teleporter to the
-    /// linked one. Returns the message for the player; the use costs the item one durability.
+
     pub fn use_on(
         &mut self,
         world: &mut dyn World,
@@ -171,7 +151,7 @@ impl Transmitter {
         } else {
             here.set_target(self.target);
             world.set_teleporter(at, here);
-            // The far end takes the link back when it has none of its own.
+
             if let Some(mut far) = world.teleporter(self.target) {
                 if !far.target_set {
                     far.set_target(at);
@@ -184,7 +164,6 @@ impl Transmitter {
         Some(message)
     }
 
-    /// Use in the air: breaks the link (`onItemRightClick`). None when there was none.
     pub fn unlink(&mut self, world: &mut dyn World, player: u64) -> Option<&'static str> {
         if !self.target_set {
             return None;
@@ -196,8 +175,6 @@ impl Transmitter {
     }
 }
 
-/// `injectEnergy` of the machines that take a packet: a packet above the input explodes the machine
-/// (`Injected::Explodes`); otherwise the buffer takes what fits, up to `capacity + input - 1`.
 pub fn inject(energy: &mut i32, capacity: i32, max_in: i32, packet: i32) -> Injected {
     let mut buffer = Buffer {
         energy: *energy,
@@ -210,11 +187,9 @@ pub fn inject(energy: &mut i32, capacity: i32, max_in: i32, packet: i32) -> Inje
     result
 }
 
-/// Tesla coil (`TileEntityTesla`): holds 10000 EU, takes 128 a packet, and while powered shocks the
-/// living around it.
 pub const TESLA_CAPACITY: i32 = 10_000;
 pub const TESLA_MAX_INPUT: i32 = 128;
-/// `getCost`: the energy one point of shock damage costs.
+
 const SHOCK_COST: i32 = 400;
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -224,9 +199,7 @@ pub struct Tesla {
 }
 
 impl Tesla {
-    /// `TileEntityTesla.tick`: while powered and holding 400 EU, damage is `energy / 400`, and each
-    /// tick costs 1 EU; on every tick whose count is a multiple of 32 it shocks, and a hit empties it.
-    /// Returns whether it hit anything.
+
     pub fn tick(&mut self, world: &mut dyn World, pos: [i32; 3], energy: &mut i32) -> bool {
         if !world.powered(pos) || *energy < SHOCK_COST {
             return false;
@@ -242,14 +215,11 @@ impl Tesla {
         false
     }
 
-    /// Whether the coil is working (powered with its cost in the buffer), for the active state.
     pub fn is_working(world: &dyn World, pos: [i32; 3], energy: i32) -> bool {
         world.powered(pos) && energy >= SHOCK_COST
     }
 }
 
-/// `shock`: hurts every living body in the cube four blocks out from the coil, except those in
-/// complete hazmat. Item entities are not living.
 fn shock(world: &mut dyn World, pos: [i32; 3], damage: i32) -> bool {
     let [x, y, z] = pos.map(f64::from);
     let bodies = world.bodies_in([x - 4.0, y - 4.0, z - 4.0], [x + 5.0, y + 5.0, z + 5.0]);
@@ -264,11 +234,9 @@ fn shock(world: &mut dyn World, pos: [i32; 3], damage: i32) -> bool {
     hit
 }
 
-/// Magnetizer (`TileEntityMagnetizer`): holds 100 EU, takes 32 a packet, and magnetizes the iron
-/// fences in its column, up to 20 blocks each way.
 pub const MAGNET_CAPACITY: i32 = 100;
 pub const MAGNET_MAX_INPUT: i32 = 32;
-/// The tick count a magnetizer waits once nothing changed.
+
 const IDLE_TICKS: i32 = 10;
 const MAGNET_REACH: i32 = 20;
 
@@ -279,9 +247,7 @@ pub struct Magnetizer {
 }
 
 impl Magnetizer {
-    /// `TileEntityMagnetizer.tick`: the ticker counts down; when it was due, each fence in the column
-    /// (down to y 0, as written, then up) is raised to state 15 with the energy it costs. When no
-    /// fence changed, the next check waits 10 ticks.
+
     pub fn tick(&mut self, world: &mut dyn World, pos: [i32; 3], energy: &mut i32) {
         let due = self.ticker <= 0;
         self.ticker -= 1;
@@ -314,8 +280,6 @@ impl Magnetizer {
     }
 }
 
-/// One fence of the magnetizer's column: `need = 15 - meta`. When the energy is short it is set to
-/// `need` first (as the Java does), then `need` is taken off.
 fn magnetize(world: &mut dyn World, at: [i32; 3], energy: &mut i32) -> bool {
     let state = world.state(at);
     let need = MAGNETIZED - state;

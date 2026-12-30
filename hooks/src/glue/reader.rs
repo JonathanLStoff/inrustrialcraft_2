@@ -1,6 +1,3 @@
-//! The EU reader (`ItemToolMeter`): a second click on the same energy tile measures its power over
-//! the ticks between the two clicks.
-
 use super::{cables, items, net, wrench};
 use ic2::Direction;
 use ic2::energy::cable::Kind;
@@ -13,8 +10,7 @@ const READER: &str = "inrustrialcraft_2:eu_reader";
 pub fn register(r: &mut dyn Registrar) {
     let item = r.item_key(READER);
     r.item_part(item, Reader);
-    // ItemToolMeter.onItemUseFirst runs before the block's own click, whose screen would take the
-    // click, so the energy blocks get the measure as a block part too.
+
     let mut ids: Vec<String> =
         Vec::from(Kind::ALL.map(|kind| format!("inrustrialcraft_2:{}", kind.name())));
     ids.push(cables::FOAMED.to_string());
@@ -33,7 +29,6 @@ struct Reader;
 
 struct MeterFirst;
 
-/// The last click, kept in the reader's custom data.
 struct Last {
     pos: [i32; 3],
     time: i64,
@@ -65,13 +60,11 @@ fn store(stack: &mut ItemStack, pos: [i32; 3], time: i64, totals: net::Totals) {
     bridge::set_custom_data(stack, &entries, None);
 }
 
-/// `DecimalFormat("0.##")`: at most two decimals, no trailing zeros.
 fn shown(value: f64) -> String {
     let text = format!("{value:.2}");
     text.trim_end_matches('0').trim_end_matches('.').to_string()
 }
 
-/// One click on the reader at `pos`: false when the block holds no energy, so the click goes on.
 fn measure(game: &mut Game, stack: &ItemStack, pos: [i32; 3]) -> bool {
     let energy = cables::cable_at(game, pos).is_some()
         || Direction::ALL

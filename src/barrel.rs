@@ -1,9 +1,5 @@
-//! The booze barrel (`TileEntityBarrel`) and the booze it gives (`ItemBooze`): the rules, with no
-//! engine types. The item's value packs what the barrel held, as the original's metadata does.
-
 use serde::{Deserialize, Serialize};
 
-/// The `kind` of a barrel, as the original's `type`: nothing, beer, rum.
 pub const NOTHING: i32 = 0;
 pub const BEER: i32 = 1;
 pub const RUM: i32 = 2;
@@ -19,9 +15,9 @@ pub struct Barrel {
     pub kind: i32,
     pub booze: i32,
     pub age: i32,
-    /// Whether the exact amounts are known; once the brew is looked at, only its ratios are kept.
+
     pub detailed: bool,
-    /// The side a treetap is in, 2 to 5; 0 for none.
+
     pub treetap: i32,
     pub hops: i32,
     pub wheat: i32,
@@ -47,7 +43,6 @@ impl Default for Barrel {
     }
 }
 
-/// What a held item is to a barrel.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Offer {
     Bucket,
@@ -57,7 +52,6 @@ pub enum Offer {
     Sugar,
 }
 
-/// The booze's effect, by the potion's name in the game.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Potion {
     Mining,
@@ -87,17 +81,16 @@ impl Potion {
     }
 }
 
-/// One thing a drink does to its drinker.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Step {
-    /// `ItemBooze.amplifyEffect`: grows the effect, up to level `max`.
+
     Amplify {
         potion: Potion,
         max: i32,
         intensity: f32,
         duration: i32,
     },
-    /// The effect as it is given, whatever it was.
+
     Give {
         potion: Potion,
         duration: i32,
@@ -126,7 +119,6 @@ const TIME_INTENSITY: [f32; 5] = [0.4, 0.75, 1.0, 1.5, 2.0];
 const RUM_STACKABILITY: f32 = 2.0;
 const RUM_DURATION: i32 = 600;
 
-/// A field of a metadata value: `take` bits from bit `shift`.
 fn field(value: i32, shift: u32, take: u32) -> i32 {
     (value >> shift) & ((1 << take) - 1)
 }
@@ -159,12 +151,10 @@ fn progress_of(value: i32) -> i32 {
     field(value, 7, 7)
 }
 
-/// `timeNedForRum`: the ticks a rum of `amount` ages for.
 pub fn rum_time(amount: i32) -> i32 {
     (f64::from(1200 * amount) * 0.95_f64.powf(f64::from(amount - 1))) as i32
 }
 
-/// `ItemBarrel.getName`.
 pub fn barrel_name(value: i32) -> String {
     match amount_of(value) {
         0 => "Empty Booze Barrel".to_string(),
@@ -172,7 +162,6 @@ pub fn barrel_name(value: i32) -> String {
     }
 }
 
-/// `ItemBooze.getName`.
 pub fn booze_name(value: i32) -> String {
     match type_of(value) {
         BEER if time_of(value) == 5 => "Black Stuff".to_string(),
@@ -187,10 +176,8 @@ pub fn booze_name(value: i32) -> String {
     }
 }
 
-/// `ItemToolbox.pack` takes an item from the hotbar when it is a single one or an `IBoxable`; a
-/// toolbox never goes in another.
 pub fn can_store_in_toolbox(id: &str, max_stack: u32) -> bool {
-    /// The stackable `IBoxable`s, besides the cables.
+
     const BOXABLE: [&str; 8] = [
         SCAFFOLD,
         MINING_PIPE,
@@ -206,7 +193,7 @@ pub fn can_store_in_toolbox(id: &str, max_stack: u32) -> bool {
 }
 
 impl Barrel {
-    /// `TileEntityBarrel.set`: the barrel holds what the item's value says.
+
     pub fn from_value(value: i32) -> Self {
         let mut barrel = Self {
             kind: type_of(value),
@@ -232,7 +219,6 @@ impl Barrel {
         self.kind == NOTHING || self.booze <= 0
     }
 
-    /// `TileEntityBarrel.g`: a barrel ages a tick while it holds something and no treetap is in it.
     pub fn tick(&mut self) {
         if self.is_empty() || self.treetap >= 2 {
             return;
@@ -250,8 +236,6 @@ impl Barrel {
         }
     }
 
-    /// `TileEntityBarrel.rightclick` for one held item: how many of the `offered` it takes, None
-    /// when it refuses. Wheat and hops re-brew through `coin` (`nextBoolean`).
     pub fn put(
         &mut self,
         offer: Offer,
@@ -308,7 +292,6 @@ impl Barrel {
         }
     }
 
-    /// `TileEntityBarrel.useTreetapOn`: a treetap goes in a side of the barrel (2 to 5).
     pub fn tap(&mut self, side: i32) -> bool {
         if side > 1 {
             self.treetap = side;
@@ -318,7 +301,6 @@ impl Barrel {
         }
     }
 
-    /// `alterComposition`: the brew's time settles after wheat or hops go in.
     pub fn alter(&mut self, coin: &mut dyn FnMut() -> bool) {
         if self.time == 0 {
             self.age = 0;
@@ -338,7 +320,6 @@ impl Barrel {
         }
     }
 
-    /// `drainLiquid`: takes `amount` out; false, with nothing taken, when there is not that much.
     pub fn drain(&mut self, amount: i32) -> bool {
         if self.is_empty() || amount > self.booze {
             return false;
@@ -366,7 +347,6 @@ impl Barrel {
         true
     }
 
-    /// `enforceUndetailed`: a brew whose exact amounts are still known gets its ratios from them.
     fn enforce_undetailed(&mut self) {
         if !self.detailed {
             return;
@@ -412,7 +392,7 @@ impl Barrel {
         if hops >= 5.0 {
             self.time = 5;
         }
-        // The original's first test here can never hold, so the 1 it would give is never set.
+
         if solid > 0.5 && solid < 1.0 {
             self.solid = 2;
         }
@@ -433,7 +413,6 @@ impl Barrel {
         }
     }
 
-    /// `calculateMetaValue`: what the barrel's contents are, as the item's value.
     pub fn meta(&mut self) -> i32 {
         if self.is_empty() {
             return 0;
@@ -456,21 +435,17 @@ impl Barrel {
     }
 }
 
-/// How many of `offered` a barrel takes: all, or one when sneaking, up to `room`.
 fn take_count(offered: i32, sneaking: bool, room: i32) -> Option<i32> {
     let wanted = if sneaking { 1 } else { offered };
     let taken = wanted.min(room);
     (taken > 0).then_some(taken)
 }
 
-/// The hunger and the saturation modifier a beer gives; None for black stuff and all else.
 pub fn feeds(value: i32) -> Option<(i32, f32)> {
     (type_of(value) == BEER && time_of(value) != 5)
         .then(|| (6 - hops_of(value), solid_of(value) as f32 * 0.15))
 }
 
-/// What drinking the booze `value` does, given the drinker's mining fatigue and resistance levels
-/// (-1 for none). `roll(n)` is a number under `n`.
 pub fn drink(
     value: i32,
     mining: i32,
@@ -556,8 +531,6 @@ fn rum(resistance: i32) -> Vec<Step> {
     steps
 }
 
-/// `ItemBooze.amplifyEffect`: the (ticks, level) an effect gets, given the drinker's current
-/// (ticks left, level) of it, if any.
 pub fn amplified(
     current: Option<(i32, i32)>,
     duration: i32,

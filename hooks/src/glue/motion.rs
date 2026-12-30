@@ -1,6 +1,3 @@
-//! How the jetpacks and the quantum leggings and boots move the player. A player is moved by their own
-//! client, which runs this step for the motion; the server runs the same one for the fuel.
-
 use super::{kit, scaffold};
 use ic2::gear::worn::{self, Airborne, Flight, Jet, Jump, Speed, Stride};
 use mod_api::*;
@@ -10,10 +7,9 @@ pub const ELECTRIC_JETPACK: &str = "inrustrialcraft_2:electric_jetpack";
 pub const JETPACK: &str = "inrustrialcraft_2:jetpack";
 const LEGGINGS: &str = "inrustrialcraft_2:quantumsuit_leggings";
 const BOOTS: &str = "inrustrialcraft_2:quantumsuit_boots";
-/// A combustion jetpack's max damage, less the 2 it never uses.
+
 const JETPACK_FUEL: i32 = 18_000;
 
-/// What a wearer keeps between ticks.
 #[derive(Default)]
 pub struct Moves {
     jump: Jump,
@@ -33,7 +29,6 @@ pub struct Input {
     pub view: [f64; 3],
 }
 
-/// What a tick takes of the worn pieces, and what to tell the player.
 #[derive(Default)]
 pub struct Costs {
     pub chest: i32,
@@ -43,7 +38,6 @@ pub struct Costs {
     pub message: Option<&'static str>,
 }
 
-/// The fuel of a jetpack: EU, or what is left of its durability.
 pub fn fuel_of(item: &ItemStack, electric: bool) -> i32 {
     if electric {
         kit::charge_of(item)
@@ -52,7 +46,6 @@ pub fn fuel_of(item: &ItemStack, electric: bool) -> i32 {
     }
 }
 
-/// Forward along the look, level with the ground.
 fn push(input: &mut Input, amount: f64) {
     let [x, _, z] = input.view;
     let across = x.hypot(z);
@@ -62,7 +55,6 @@ fn push(input: &mut Input, amount: f64) {
     }
 }
 
-/// One tick. `worn` gives an item of the chest, the legs or the feet with its id.
 pub fn step(
     moves: &mut Moves,
     input: &mut Input,
@@ -87,7 +79,7 @@ pub fn step(
         if let Some(thrust) = fires.then(|| worn::thrust(&flight)).flatten() {
             costs.chest = thrust.fuel;
             costs.flew = true;
-            // The original puts the player back at the ceiling; here they stop climbing there.
+
             input.motion[1] = match thrust.cap_y {
                 Some(_) => thrust.motion_y.min(0.0),
                 None => thrust.motion_y,
@@ -127,14 +119,11 @@ pub fn step(
     costs
 }
 
-/// The key flags of the game's own input packet.
 const FORWARD_KEY: i32 = 1;
 const JUMP_KEY: i32 = 16;
 
-/// The keys each player last sent the server: it cannot see another client's own.
 static KEYS: Mutex<Vec<(u128, i32)>> = Mutex::new(Vec::new());
 
-/// `Hooks::player_input`.
 pub fn pressed(player: u128, flags: i32) {
     let Ok(mut keys) = KEYS.lock() else {
         return;
@@ -143,7 +132,6 @@ pub fn pressed(player: u128, flags: i32) {
     keys.push((player, flags));
 }
 
-/// The keys the server knows `player` holds; None for one who sent none, as this game's own player.
 pub fn keys_of(player: u128) -> Option<i32> {
     let keys = KEYS.lock().ok()?;
     keys.iter()
@@ -151,8 +139,6 @@ pub fn keys_of(player: u128) -> Option<i32> {
         .map(|&(_, flags)| flags)
 }
 
-/// What `entity` is doing. `motion` is the client's own; the server passes how far the player came
-/// and the keys they sent.
 pub fn input(
     host: &dyn Host,
     living: LivingRef,
@@ -176,7 +162,6 @@ pub fn input(
 
 static OWN: Mutex<Option<Moves>> = Mutex::new(None);
 
-/// The client's side of the tick, for its own player.
 pub fn client(host: &mut dyn ClientHost, player: PlayerRef) {
     if host.local_player() != Some(player) {
         return;
@@ -188,7 +173,7 @@ pub fn client(host: &mut dyn ClientHost, player: PlayerRef) {
     let Some(mut input) = input(&*host, living, motion, None) else {
         return;
     };
-    // `on_ground` of the entity is always false here: the engine reads the server's list.
+
     input.on_ground = host.local_is_on_ground();
     let Ok(mut own) = OWN.lock() else {
         return;

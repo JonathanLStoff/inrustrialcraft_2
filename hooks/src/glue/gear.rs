@@ -1,7 +1,3 @@
-//! The electric and hand gear on the engine: the drills, chainsaw and electric hoe, the nano saber, the
-//! mining laser and the scanners. The rules are in `ic2::gear`; this file reads the world and spends the
-//! charge. The bronze tools are item components, not code.
-
 use super::blast::{self, Charge};
 use super::{items, kit};
 use ic2::gear::combat::{self, Saber};
@@ -16,7 +12,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 const PREFIX: &str = "inrustrialcraft_2:";
 const ACTIVE: &str = "active";
 const SETTING: &str = "laserSetting";
-/// A beam flies its whole way in the tick it is fired in; no further than this.
+
 const WALK_CAP: i32 = 256;
 const OD_COST: i32 = 50;
 const OV_COST: i32 = 250;
@@ -40,7 +36,6 @@ const ITEMS: [(&str, Gear); 8] = [
     ("ov_scanner", Gear::Scanner { advanced: true }),
 ];
 
-/// `ItemElectricToolChainsaw`: its damage while it has charge.
 const CHAINSAW_DAMAGE: i32 = 9;
 static CHAINSAW: OnceLock<ItemKey> = OnceLock::new();
 static SABER: OnceLock<ItemKey> = OnceLock::new();
@@ -63,7 +58,6 @@ fn gear_of(id: &str) -> Option<Gear> {
         .map(|&(_, gear)| gear)
 }
 
-/// The acting player's uuid and main-hand item; None when nobody acts or holds nothing.
 fn acting(host: &mut dyn ServerHost) -> Option<(u128, ItemStack)> {
     let player = host.acting_player()?;
     let living = host.living(player.entity())?;
@@ -87,7 +81,6 @@ fn set_setting(stack: &mut ItemStack, setting: u8) {
     bridge::set_custom_data(stack, &entry, None);
 }
 
-/// The direction of a yaw and pitch in degrees, as the game's look vector.
 fn direction(yaw: f32, pitch: f32) -> [f64; 3] {
     let (yaw, pitch) = (f64::from(yaw).to_radians(), f64::from(pitch).to_radians());
     [
@@ -97,7 +90,6 @@ fn direction(yaw: f32, pitch: f32) -> [f64; 3] {
     ]
 }
 
-/// The sound event of a mode's shot (`Tools/MiningLaser/...`).
 fn sound_of(mode: Mode) -> &'static str {
     match mode {
         Mode::Mining | Mode::Horizontal | Mode::SuperHeat => "tools.mining_laser.mining_laser",
@@ -108,7 +100,6 @@ fn sound_of(mode: Mode) -> &'static str {
     }
 }
 
-/// `EntityMiningLaser`, its whole flight at once.
 fn walk(game: &mut Game, origin: [f64; 3], dir: [f64; 3], mut beam: Beam) {
     for step in 1..=WALK_CAP {
         let at: [f64; 3] = std::array::from_fn(|k| origin[k] + dir[k] * f64::from(step));
@@ -158,7 +149,6 @@ fn walk(game: &mut Game, origin: [f64; 3], dir: [f64; 3], mut beam: Beam) {
     }
 }
 
-/// Who stands in the way there, but for the one who fires.
 fn struck(game: &Game, at: [f64; 3]) -> Option<EntityRef> {
     let own = kit::player(game);
     let (low, high) = (at.map(|c| c - 0.5), at.map(|c| c + 0.5));
@@ -175,7 +165,7 @@ fn block_hit(game: &Game, pos: [i32; 3], id: &str, smelted: &[Stack]) -> BlockHi
     let state = game.level.block_state(&*game.host, pos);
     let hard = state.and_then(|state| states.destroy_speed(state));
     let resistance = state.and_then(|state| states.explosion_resistance(state));
-    // What stands in for the original's block numbers: 0 is the block that is hit.
+
     let number = |stack: &Stack| {
         game.host.block_key(&stack.item)?;
         Some((i32::from(stack.item != id), 0))
@@ -191,7 +181,6 @@ fn block_hit(game: &Game, pos: [i32; 3], id: &str, smelted: &[Stack]) -> BlockHi
     }
 }
 
-/// The block a beam broke: what it drops (each with chance 0.9) or what became of it in the heat.
 fn break_at(game: &mut Game, pos: [i32; 3], broken: &BlockBreak, smelted: &[Stack]) {
     let drops = if broken.drop_loot {
         game.block_drops(pos)
@@ -219,7 +208,6 @@ fn break_at(game: &mut Game, pos: [i32; 3], broken: &BlockBreak, smelted: &[Stac
     }
 }
 
-/// A firing mode's shot from the player's aim (all 25 beams of scatter).
 fn fire(game: &mut Game, shot: Shot, sound: &'static str) {
     let Some([eye, _]) = game.sight() else {
         return;
@@ -241,7 +229,6 @@ fn fire(game: &mut Game, shot: Shot, sound: &'static str) {
     kit::sound(game, eye.map(|c| c.floor() as i32), sound);
 }
 
-/// `#onItemUseFirst`: a horizontal shot at a block the eye is level with.
 fn horizontal(game: &mut Game, stack: &ItemStack, pos: [i32; 3]) -> Option<InteractionResult> {
     if game.is_sneaking() || Mode::from_setting(setting_of(stack)) != Mode::Horizontal {
         return None;
@@ -267,7 +254,6 @@ fn horizontal(game: &mut Game, stack: &ItemStack, pos: [i32; 3]) -> Option<Inter
     Some(InteractionResult::Success)
 }
 
-/// The mining laser's right click: sneaking advances the mode, otherwise the mode's EU fires its shot.
 fn laser_click(game: &mut Game, stack: &ItemStack) -> Option<InteractionResult> {
     let mode = Mode::from_setting(setting_of(stack));
     if game.is_sneaking() {
@@ -284,7 +270,6 @@ fn laser_click(game: &mut Game, stack: &ItemStack) -> Option<InteractionResult> 
     Some(InteractionResult::Success)
 }
 
-/// The nano saber's right click: on switches off; off switches on with 16 EU in the charge.
 fn saber_click(game: &mut Game, stack: &ItemStack) -> Option<InteractionResult> {
     let before = if items::flag(stack, ACTIVE) {
         Saber::On
@@ -303,7 +288,6 @@ fn saber_click(game: &mut Game, stack: &ItemStack) -> Option<InteractionResult> 
     Some(InteractionResult::Success)
 }
 
-/// The electric hoe tills dirt, or grass with air above, for 50 EU.
 fn till(game: &mut Game, pos: [i32; 3]) -> Option<InteractionResult> {
     let ground = game.native_block(pos);
     let above = game.native_block([pos[0], pos[1] + 1, pos[2]]);
@@ -318,7 +302,6 @@ fn till(game: &mut Game, pos: [i32; 3]) -> Option<InteractionResult> {
     Some(InteractionResult::Success)
 }
 
-/// `IC2.valuableOres`: what an ore is worth to the OV scanner; an ore of another mod counts 1.
 fn value_of(id: &str) -> i64 {
     let name = id.split(':').nth(1).unwrap_or(id);
     let name = name.strip_prefix("deepslate_").unwrap_or(name);
@@ -331,7 +314,6 @@ fn value_of(id: &str) -> i64 {
     }
 }
 
-/// `ItemScanner#valueOfArea`: the layers from the player down to the world's floor.
 fn scan(game: &mut Game, advanced: bool) -> Option<InteractionResult> {
     let cost = if advanced { OV_COST } else { OD_COST };
     if !items::spend(game, cost) {
@@ -356,11 +338,8 @@ fn scan(game: &mut Game, advanced: bool) -> Option<InteractionResult> {
     Some(InteractionResult::Success)
 }
 
-/// The drills' dig calls, counted as the Java `soundTicker` is (one counter for the drills here).
 static DRILL_CALLS: AtomicU32 = AtomicU32::new(0);
 
-/// `ItemElectricToolDrill.getStrVsBlock`: every 4th call plays a drill sound on this client, one of
-/// the two clips alternating (the Java picks one of four at random).
 fn drill_sound(host: &mut dyn ClientHost) {
     let calls = DRILL_CALLS.fetch_add(1, Ordering::Relaxed) + 1;
     if ic2::gear::mining::drill_sound_due(calls) {
@@ -373,8 +352,6 @@ fn drill_sound(host: &mut dyn ClientHost) {
     }
 }
 
-/// `Hooks::player_break_speed`: an electric tool that is out of charge digs like a hand, and the
-/// saber faster while it is on. How fast a charged tool is, and on what, its item data says.
 pub fn break_speed(host: HostSide, event: &mut PlayerBreakSpeedEvent) {
     let (id, held) = match host {
         HostSide::Server(host) => {
@@ -413,8 +390,6 @@ fn held_by(host: &dyn Host, entity: Option<EntityRef>) -> Option<(String, ItemSt
     Some((held.item().id(host).to_string(), held))
 }
 
-/// `Hooks::break_block`: the EU of a block that is not as soft as grass; a short charge still lets
-/// it go, as the Java does.
 pub fn break_block(host: &mut dyn ServerHost, event: &BreakBlockEvent<'_>) {
     let Some((uuid, held)) = acting(host) else {
         return;
@@ -435,14 +410,12 @@ pub fn break_block(host: &mut dyn ServerHost, event: &BreakBlockEvent<'_>) {
     }
 }
 
-/// `drainSaber`: a saber that cannot pay goes out.
 fn drain(game: &mut Game, eu: i32) {
     if !items::spend(game, eu) {
         items::change_held(game, |item| items::set_flag(item, ACTIVE, false));
     }
 }
 
-/// The chainsaw idles in the hand of the player of this client, and stops when it leaves it.
 pub fn saw(host: &mut dyn ClientHost) {
     let held = host.local_equipment(EquipmentSlot::MainHand);
     let held = held.is_some_and(|held| CHAINSAW.get() == Some(&held.item()));
@@ -451,12 +424,11 @@ pub fn saw(host: &mut dyn ClientHost) {
     }
 }
 
-/// `ItemNanoSaber`: what it costs to hold one that is on.
 pub fn hold(host: &mut dyn ServerHost, player: PlayerRef) {
     let Some(slots) = player.inventory_slots(&*host) else {
         return;
     };
-    // Every saber in the main inventory drains, held or not (`ItemNanoSaber#a`).
+
     let ticker = Game::new(host).map_or(0, |game| game.game_time().rem_euclid(64) as u32);
     for (slot, mut item) in slots {
         let id = item.item().id(&*host).to_string();
@@ -480,8 +452,6 @@ pub fn hold(host: &mut dyn ServerHost, player: PlayerRef) {
     }
 }
 
-/// `Hooks::living_incoming_damage`: 9 from a chainsaw with charge, 20 from a saber that is on and
-/// 4 from one that is off.
 pub fn strike(event: &mut LivingIncomingDamageEvent<'_>) {
     let (Some(weapon), true) = (
         event.weapon,
@@ -532,8 +502,6 @@ impl ItemPart for Gear {
         }
     }
 
-    /// `onEntityInteract`: the chainsaw shears a sheep or a mooshroom. As in the original it costs its
-    /// charge even when there is nothing to shear.
     fn item_interact_mob(
         &self,
         host: HostSide<'_>,
@@ -557,7 +525,6 @@ impl ItemPart for Gear {
         Some(InteractionResult::SuccessServer)
     }
 
-    /// What a hit costs. The saber also eats the charge of a player's nano or quantum suit.
     fn hurt_enemy(&self, host: &mut dyn ServerHost, event: &mut HurtEnemyEvent<'_>) {
         let Some((uuid, held)) = acting(host) else {
             return;
@@ -591,8 +558,6 @@ impl ItemPart for Gear {
     }
 }
 
-/// Takes charge from each electric armour piece of who is hit; a piece it empties is gone. The
-/// number of pieces.
 fn cut_suit(game: &mut Game, entity: EntityRef) -> u32 {
     const WORN: [EquipmentSlot; 4] = [
         EquipmentSlot::Head,
