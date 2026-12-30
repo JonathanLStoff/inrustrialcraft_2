@@ -4,6 +4,8 @@ use mod_api::*;
 use rekkit_hooks::{Game, bridge};
 use std::collections::HashMap;
 
+pub use rekkit_hooks::eu_machine::spend;
+
 pub fn register(r: &mut dyn Registrar) {
     let battery = r.item_key(SU_BATTERY);
     r.item_part(battery, SingleUse);
@@ -122,67 +124,6 @@ pub fn change_held(game: &mut Game, change: impl FnOnce(&mut ItemStack)) {
     if let Err(error) = living.set_equipment(game.host, EquipmentSlot::MainHand, Some(item)) {
         log::error!("the held item was not changed: {error:?}");
     }
-}
-
-pub fn spend(game: &mut Game, amount: i32) -> bool {
-    if game.is_creative() {
-        return true;
-    }
-    let Some(living) = kit::player(game) else {
-        return false;
-    };
-    let Some(mut tool) = living.equipment(&*game.host, EquipmentSlot::MainHand) else {
-        return false;
-    };
-    let Some(spec) = electric_item::spec(&game.item_id(tool.item())) else {
-        return false;
-    };
-    let Some(mut charge) = fill_from_pack(game, &living, spec, kit::charge_of(&tool)) else {
-        return false;
-    };
-    let enough = charge >= amount;
-    if enough {
-        charge -= amount;
-
-        let Some(refilled) = fill_from_pack(game, &living, spec, charge) else {
-            return false;
-        };
-        charge = refilled;
-    }
-    kit::set_charge(&mut tool, charge);
-    if let Err(error) = living.set_equipment(game.host, EquipmentSlot::MainHand, Some(tool)) {
-        log::error!("the tool was not changed: {error:?}");
-        return false;
-    }
-    enough
-}
-
-fn fill_from_pack(
-    game: &mut Game,
-    living: &LivingRef,
-    spec: electric_item::Spec,
-    charge: i32,
-) -> Option<i32> {
-    let Some(mut pack) = living.equipment(&*game.host, EquipmentSlot::Chest) else {
-        return Some(charge);
-    };
-    let Some(worn) = electric_item::spec(&game.item_id(pack.item())) else {
-        return Some(charge);
-    };
-    if !worn.provides || worn.tier < spec.tier {
-        return Some(charge);
-    }
-    let held = kit::charge_of(&pack);
-    let gives = (spec.max_charge - charge).clamp(0, held);
-    if gives == 0 {
-        return Some(charge);
-    }
-    kit::set_charge(&mut pack, held - gives);
-    if let Err(error) = living.set_equipment(game.host, EquipmentSlot::Chest, Some(pack)) {
-        log::error!("the pack was not changed: {error:?}");
-        return None;
-    }
-    Some(charge + gives)
 }
 
 const SU_BATTERY: &str = "inrustrialcraft_2:single_use_battery";

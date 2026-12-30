@@ -3,14 +3,8 @@ use ic2::Direction;
 use mod_api::*;
 use rekkit_hooks::{Game, game};
 
-const WRENCH: &str = "inrustrialcraft_2:wrench";
-const ELECTRIC: &str = "inrustrialcraft_2:electric_wrench";
-
-const EU_PER_POINT: i32 = 50;
-
-const REMOVE: i32 = 10;
-const LOSSLESS: i32 = 200;
-const MODE: &str = "losslessMode";
+use rekkit_hooks::eu_machine::wrench::{ELECTRIC, LOSSLESS, MODE, REMOVE};
+pub use rekkit_hooks::eu_machine::wrench::{is_wrench, wear};
 
 pub const BLOCKS: [(&str, f64); 33] = [
     ("generator", 0.9),
@@ -102,18 +96,6 @@ impl BlockPart for Wrenched {
         }
         Some(InteractionResult::Success)
     }
-}
-
-pub fn is_wrench(id: &str) -> bool {
-    id == WRENCH || id == ELECTRIC
-}
-
-pub fn wear(game: &mut Game, id: &str, points: i32) -> bool {
-    if id == ELECTRIC {
-        return items::spend(game, points * EU_PER_POINT);
-    }
-    game.damage_held(points);
-    true
 }
 
 impl Wrenched {

@@ -5,24 +5,13 @@ use mod_api::*;
 use rekkit_hooks::page::{LABEL, Page};
 use rekkit_hooks::{Entity, Game, Stack, bridge};
 use std::collections::HashMap;
+
+pub use rekkit_hooks::eu_machine::{charge_of, player, set_charge};
 use std::sync::Mutex;
 
 pub const SIZE: [f32; 2] = [176.0, 166.0];
 
 pub const MENU: usize = 9;
-const CHARGE: &str = "charge";
-
-pub fn charge_of(item: &ItemStack) -> i32 {
-    let data = bridge::custom_data(item);
-    data.get(CHARGE)
-        .and_then(|text| text.parse().ok())
-        .unwrap_or(0)
-}
-
-pub fn set_charge(item: &mut ItemStack, charge: i32) {
-    let entry = HashMap::from([(CHARGE.to_string(), charge.to_string())]);
-    bridge::set_custom_data(item, &entry, None);
-}
 
 fn electric(game: &Game, slot: Option<&ItemStack>) -> Option<Spec> {
     let item = slot.filter(|item| item.count() == 1)?;
@@ -273,11 +262,7 @@ pub fn burn_time(game: &Game, item: &ItemStack) -> i32 {
 }
 
 pub fn roll(game: &mut Game, n: u32) -> u32 {
-    let bound = i32::try_from(n).unwrap_or(i32::MAX);
-    let level = game.level;
-    let roll = level.with_random(game.host, |random| random.next_int_bound(bound));
-    let roll = roll.and_then(Result::ok);
-    roll.map_or(0, i32::unsigned_abs)
+    rekkit_hooks::eu_machine::roll(game, n)
 }
 
 pub fn toward_player(
@@ -329,12 +314,6 @@ impl MenuPart for SlotRules {
         let id = event.stack.item().id(host).to_string();
         event.may_place &= super::slot_takes(name, event.slot, &id);
     }
-}
-
-pub fn player(game: &Game) -> Option<LivingRef> {
-    let player = game.player()?;
-    let entity = game.level.entity_by_uuid(&*game.host, EntityUuid(player))?;
-    game.host.living(entity)
 }
 
 pub fn burns(id: &str) -> bool {
