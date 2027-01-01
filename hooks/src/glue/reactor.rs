@@ -1,4 +1,4 @@
-use super::blast::{self, Charge};
+use super::detonation::{center_of, detonate, meltdown};
 use super::{eu, kit, net};
 use ic2::Direction;
 use ic2::energy::net::next;
@@ -225,12 +225,7 @@ fn tick(game: &mut Game, pos: [i32; 3], entity: &mut Entity) {
             }
             log::info!("Nuclear Reactor at {pos:?} melted (explosion power {power})");
             game.set_block(pos, "minecraft:air");
-            let charge = Charge {
-                power,
-                drops: 0.01,
-                damage: super::blast::NUKE,
-            };
-            blast::explode(game, pos.map(|c| f64::from(c) + 0.5), &charge);
+            detonate(game, center_of(pos), &meltdown(power));
             return;
         }
         hurt(game, pos, &effect);
@@ -276,7 +271,6 @@ fn hurt(game: &mut Game, pos: [i32; 3], effect: &HullEffect) {
             if game.native_block(at) == "minecraft:air" {
                 game.set_block(at, "minecraft:fire");
             } else if hard.is_some_and(|hard| hard <= -1.0) {
-
                 game.set_block(at, "minecraft:lava");
                 game.native_set_block_property(at, "level", "15");
             }

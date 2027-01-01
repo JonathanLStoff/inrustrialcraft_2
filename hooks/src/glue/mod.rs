@@ -1,12 +1,12 @@
 pub mod armour;
 pub mod barrel;
-pub mod blast;
 pub mod cables;
 mod canner;
 pub mod consumables;
 mod cropmatron;
 mod cropnalyzer;
 pub mod crops;
+pub mod detonation;
 pub mod eu;
 pub mod explosives;
 pub mod fence;
@@ -49,7 +49,7 @@ pub fn register(r: &mut dyn Registrar) {
     ] {
         r.menu_part(menu, kit::SlotRules);
     }
-    blast::register(r);
+    detonation::register_burst(r);
     cables::register(r);
     explosives::register(r);
     fence::register(r);
@@ -129,20 +129,4 @@ pub const fn label(d: Direction) -> &'static str {
         Direction::West => "west",
         Direction::East => "east",
     }
-}
-
-pub fn explode_machine(game: &mut Game, pos: [i32; 3]) {
-    let (power, drops) = match game.native_block(pos).as_str() {
-        "inrustrialcraft_2:luminator" => (0.5, 0.85),
-        "inrustrialcraft_2:mass_fabricator" => (15.0, 0.01),
-        _ => (blast::MACHINE.power, blast::MACHINE.drops),
-    };
-    game.set_block(pos, "minecraft:air");
-    let center = pos.map(|c| f64::from(c) + 0.5);
-    let charge = blast::Charge {
-        power,
-        drops,
-        ..blast::MACHINE
-    };
-    blast::explode(game, center, &charge);
 }

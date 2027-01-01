@@ -1,4 +1,4 @@
-use super::blast::{self, Charge};
+use super::detonation::{detonate, laser_burst};
 use super::{items, kit};
 use ic2::gear::combat::{self, Saber};
 use ic2::gear::laser::{self, Beam, BlockBreak, BlockHit, Effect, Hit, Mode, Shot};
@@ -125,12 +125,7 @@ fn walk(game: &mut Game, origin: [f64; 3], dir: [f64; 3], mut beam: Beam) {
         match &result.effect {
             Effect::Nothing => {}
             Effect::Explode { strength } => {
-                let charge = Charge {
-                    power: *strength,
-                    drops: 0.85,
-                    damage: "minecraft:explosion",
-                };
-                blast::explode(game, at, &charge);
+                detonate(game, at, &laser_burst(*strength));
             }
             Effect::Entity { damage } => {
                 if let Some(entity) = target.filter(|_| *damage > 0) {

@@ -38,7 +38,7 @@ impl mod_api::Hooks for IndustrialCraft {
         event: &mut EntityTickPreEvent<'_>,
     ) -> Flow {
         glue::explosives::fly(host, event);
-        glue::blast::irradiate(host, event.entity);
+        glue::detonation::irradiate(host, event.entity);
         Flow::Continue
     }
 

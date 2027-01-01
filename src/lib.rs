@@ -1,5 +1,4 @@
 pub mod barrel;
-pub use rekkit_core::eu::blast;
 pub mod crops;
 pub mod energy;
 pub mod field;

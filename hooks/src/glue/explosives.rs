@@ -1,6 +1,8 @@
-use super::{blast, items, kit, wrench};
+use super::detonation::{self, INDUSTRIAL_TNT_BLAST, NUKE_BLAST};
+use super::{items, kit, wrench};
 use ic2::Direction;
 use mod_api::*;
+use rekkit_hooks::detonation::Ordnance;
 use rekkit_hooks::{Game, bridge, game};
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -22,27 +24,19 @@ static CHECK: Mutex<Vec<(LevelDimension, [i32; 3])>> = Mutex::new(Vec::new());
 struct Kind {
     id: &'static str,
     fuse: i16,
-    charge: blast::Charge,
+    ordnance: Ordnance,
 }
 
 const KINDS: [Kind; 2] = [
     Kind {
         id: ITNT,
         fuse: 60,
-        charge: blast::Charge {
-            power: 5.5,
-            drops: 0.9,
-            damage: "minecraft:explosion",
-        },
+        ordnance: INDUSTRIAL_TNT_BLAST,
     },
     Kind {
         id: NUKE,
         fuse: 300,
-        charge: blast::Charge {
-            power: 35.0,
-            drops: 0.05,
-            damage: blast::NUKE,
-        },
+        ordnance: NUKE_BLAST,
     },
 ];
 
@@ -208,7 +202,7 @@ fn burst(host: &mut dyn ServerHost, entity: EntityRef, kind: &Kind) {
     if kind.id == NUKE {
         game.play_sound("inrustrialcraft_2:tools.nuke_explosion", center, 4.0, 1.0);
     }
-    blast::explode(&mut game, center, &kind.charge);
+    detonation::detonate(&mut game, center, &kind.ordnance);
 }
 
 pub fn fly(host: &mut dyn ServerHost, event: &mut EntityTickPreEvent<'_>) {
@@ -280,7 +274,6 @@ struct Dynamite {
 
 #[mod_api::horizon_part]
 impl ItemPart for Dynamite {
-
     fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let HostSide::Server(host) = host else {
             return None;
@@ -359,9 +352,7 @@ impl ItemPart for Remote {
             LINKED
         } else if id == LINKED {
             let Some(at) = linked.iter().position(|&place| place == pos) else {
-                game.native_chat(
-                    "Another detonator controls that stick.",
-                );
+                game.native_chat("Another detonator controls that stick.");
                 return game.answer();
             };
             linked.remove(at);
