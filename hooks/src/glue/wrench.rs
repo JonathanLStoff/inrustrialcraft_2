@@ -99,7 +99,6 @@ impl BlockPart for Wrenched {
 }
 
 impl Wrenched {
-
     fn turn(&self, game: &mut Game, pos: [i32; 3], side: Direction, id: &str) -> bool {
         let turns = matches!(self.name, "batbox" | "mfe" | "mfsu" | "energy_o_mat")
             || self.name.ends_with("transformer");
@@ -146,7 +145,6 @@ struct ElectricWrench;
 
 #[mod_api::horizon_part]
 impl ItemPart for ElectricWrench {
-
     fn use_item(&self, host: HostSide, event: &mut UseItemEvent<'_>) -> Option<InteractionResult> {
         let HostSide::Server(host) = host else {
             return None;

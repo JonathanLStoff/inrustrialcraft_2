@@ -41,7 +41,6 @@ fn index(x: i32, y: i32) -> Option<(usize, usize)> {
 }
 
 impl Grid {
-
     pub fn new(columns: usize) -> Grid {
         Grid {
             columns,
@@ -99,7 +98,6 @@ fn hem_default() -> f32 {
 }
 
 impl Reactor {
-
     pub fn new() -> Reactor {
         Reactor {
             heat: 0,
@@ -190,7 +188,6 @@ impl Default for Reactor {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum HullEffect {
-
     Explode,
 
     Melt { chance: f32, radius: i32 },

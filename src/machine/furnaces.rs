@@ -7,7 +7,6 @@ use crate::energy::Buffer;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Done {
-
     pub active: bool,
 
     pub active_changed: bool,
@@ -32,7 +31,6 @@ pub fn iron_side_slots(side: Direction) -> Range<usize> {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct IronFurnace {
-
     pub fuel: i32,
 
     pub max_fuel: i32,
@@ -43,7 +41,6 @@ pub struct IronFurnace {
 }
 
 pub trait IronFurnaceWork {
-
     fn fuel_ticks(&self) -> i32;
 
     fn take_fuel(&mut self);
@@ -54,7 +51,6 @@ pub trait IronFurnaceWork {
 }
 
 impl IronFurnace {
-
     pub fn is_burning(&self) -> bool {
         self.fuel > 0
     }
@@ -137,7 +133,6 @@ pub fn induction_side_slots(side: Direction) -> Range<usize> {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct InductionFurnace {
-
     pub heat: i32,
 
     pub progress: i32,
@@ -146,7 +141,6 @@ pub struct InductionFurnace {
 }
 
 pub trait InductionWork {
-
     fn refill(&mut self, room: i32, tier: i32) -> i32;
 
     fn can_operate(&self) -> bool;
@@ -155,7 +149,6 @@ pub trait InductionWork {
 }
 
 impl InductionFurnace {
-
     pub fn tick(
         &mut self,
         buffer: &mut Buffer,
@@ -194,7 +187,6 @@ impl InductionFurnace {
                 new_active = false;
             }
         } else if can {
-
             new_active = buffer.energy >= INDUCTION_PROGRESS_ENERGY;
         } else {
             self.progress = 0;

@@ -40,7 +40,6 @@ struct CannerSlots<'a, 'b> {
 }
 
 impl CannerSlots<'_, '_> {
-
     fn cans(&self) -> Option<Stack> {
         let food = item_at(self.entity, INPUT_SLOT)?.item();
         let id = self.game.item_id(food);

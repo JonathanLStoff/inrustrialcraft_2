@@ -41,7 +41,6 @@ pub enum Tool {
 }
 
 impl Tool {
-
     pub fn from_id(item_id: &str) -> Option<Tool> {
         let name = item_id.strip_prefix("inrustrialcraft_2:")?;
         Some(match name {
@@ -153,7 +152,6 @@ pub fn chainsaw_use_sound(rng: &mut dyn FnMut(u32) -> u32) -> &'static str {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Tap {
-
     pub meta: Option<u8>,
 
     pub ejected: u32,

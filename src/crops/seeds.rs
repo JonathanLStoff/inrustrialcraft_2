@@ -21,7 +21,6 @@ pub struct Stack {
 }
 
 impl Stack {
-
     pub fn plain(item: &str, count: i32) -> Self {
         Self {
             item: item.to_string(),
@@ -115,7 +114,6 @@ pub const BASE_SEEDS: &[BaseSeed] = &[
         resistance: 0,
         stack_size: 1,
     },
-
     BaseSeed {
         item: "minecraft:poppy",
         card: "rose",

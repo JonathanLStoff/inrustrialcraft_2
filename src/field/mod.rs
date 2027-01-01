@@ -31,10 +31,13 @@ pub struct Body {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum BodyKind {
+    Player {
+        stack_fills: Vec<f64>,
+    },
 
-    Player { stack_fills: Vec<f64> },
-
-    Item { fill: f64 },
+    Item {
+        fill: f64,
+    },
 
     Living {
         class_weight: i32,
@@ -43,7 +46,6 @@ pub enum BodyKind {
 }
 
 pub trait World {
-
     fn block_id(&self, pos: [i32; 3]) -> String;
 
     fn state(&self, pos: [i32; 3]) -> i32;

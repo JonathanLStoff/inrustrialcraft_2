@@ -19,7 +19,6 @@ pub enum Kind {
 }
 
 impl Kind {
-
     pub const fn name(self) -> &'static str {
         match self {
             Self::ElectricFurnace => "Electric Furnace",
@@ -81,7 +80,6 @@ impl Kind {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Sound {
-
     Start,
 
     Interrupt,

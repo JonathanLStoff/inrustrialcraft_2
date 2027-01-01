@@ -20,7 +20,6 @@ pub enum Tile {
 }
 
 pub trait World {
-
     fn tile(&mut self, pos: Pos, side: Direction) -> Tile;
 }
 
@@ -86,7 +85,6 @@ pub fn next(pos: Pos, side: Direction) -> Pos {
 
 #[derive(Clone, Copy)]
 struct Seen {
-
     side: Direction,
     loss: f64,
     cable: Option<Cable>,
@@ -158,7 +156,6 @@ pub fn discover(world: &mut dyn World, from: Pos, sides: &[Direction], packet: i
 }
 
 pub trait Sinks {
-
     fn demand(&mut self, path: &Path) -> i32;
 
     fn inject(&mut self, path: &Path, packet: i32) -> i32;
@@ -166,7 +163,6 @@ pub trait Sinks {
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Sent {
-
     pub left: i32,
 
     pub carried: Vec<(usize, i32)>,

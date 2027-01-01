@@ -368,7 +368,6 @@ impl World for FieldWorld<'_, '_> {
 }
 
 impl FieldWorld<'_, '_> {
-
     fn grow(&self, pos: [i32; 3], feature: &str) -> bool {
         let mut game = self.game.borrow_mut();
         let plant = game.native_block(pos);

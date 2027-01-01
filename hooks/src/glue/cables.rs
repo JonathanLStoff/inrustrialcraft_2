@@ -67,7 +67,6 @@ impl tiles::EuTile for Wire {
     }
 
     fn demand(&self, _: &mut dyn ServerHost) -> i32 {
-
         i32::MAX
     }
 

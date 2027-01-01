@@ -143,7 +143,6 @@ fn quantum_helmet(game: &mut Game, body: &Body, head: &mut Piece) {
     if worn::quantum_eat(charge, needs_food, can.is_some())
         && let Some((slot, can)) = can
     {
-
         body.player.feed(game.host, TIN_FOOD, TIN_SATURATION);
         consumables::canned(game, body.living, consumables::can_kind(&can));
         charge -= REFILL_EU;

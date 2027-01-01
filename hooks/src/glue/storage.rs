@@ -81,7 +81,6 @@ impl BlockEntityPart for StorageBlock {
     }
 
     fn block_entity(&self, _: LevelSide, _: &mut BlockEntityEvent<'_>) -> Option<Compound> {
-
         net::changed();
         Some(Compound::default())
     }
@@ -196,7 +195,6 @@ impl BlockEntityPart for TransformerBlock {
     }
 
     fn block_entity(&self, _: LevelSide, _: &mut BlockEntityEvent<'_>) -> Option<Compound> {
-
         net::changed();
         Some(Compound::default())
     }

@@ -67,7 +67,6 @@ struct IronSlots<'a, 'b> {
 }
 
 impl IronSlots<'_, '_> {
-
     fn ready(&self) -> Option<Stack> {
         let made = item_at(self.entity, IRON_INPUT).and_then(|input| smelted(self.game, input))?;
         fits(self.game, item_at(self.entity, IRON_OUTPUT), &made).then_some(made)
@@ -118,7 +117,6 @@ struct InductionSlots<'a, 'b> {
 }
 
 impl InductionSlots<'_, '_> {
-
     fn ready(&self, input: usize, output: usize) -> Option<Stack> {
         let made = item_at(self.entity, input).and_then(|item| smelted(self.game, item))?;
         fits(self.game, item_at(self.entity, output), &made).then_some(made)

@@ -22,7 +22,6 @@ pub const SLOT_COUNT: usize = 4;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Mode {
-
     None,
 
     Food,
@@ -82,7 +81,6 @@ pub fn canner_side_slots(side: Direction, left: Direction) -> Range<usize> {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Canner {
-
     pub progress: i32,
 
     pub fuel_quality: i32,
@@ -91,7 +89,6 @@ pub struct Canner {
 }
 
 pub trait CannerWork {
-
     fn mode(&self) -> Mode;
 
     fn food(&self) -> i32;
@@ -106,7 +103,6 @@ pub trait CannerWork {
 }
 
 impl Canner {
-
     pub fn progress_length(mode: Mode, food: i32) -> i32 {
         match mode {
             Mode::Food => 50 * food,
@@ -163,7 +159,6 @@ impl Canner {
                 new_active = false;
             }
         } else if can {
-
             new_active = buffer.energy >= ENERGY_PER_TICK;
         } else if mode != Mode::Fuel {
             self.fuel_quality = 0;

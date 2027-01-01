@@ -30,7 +30,6 @@ impl Default for Wind {
 }
 
 impl Wind {
-
     pub fn new(roll: u32) -> Self {
         Self {
             strength: 10 + roll as i32,
@@ -58,7 +57,6 @@ impl Wind {
 }
 
 impl Generator {
-
     pub(super) fn solar_gain(&mut self, now: i32, around: &Around) -> bool {
         if now % 128 == 0 {
             self.sun = around.sun_visible;

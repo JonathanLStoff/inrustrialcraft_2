@@ -203,7 +203,6 @@ pub fn hit(event: &mut LivingIncomingDamageEvent<'_>) {
 }
 
 pub fn fall(event: &mut LivingFallEvent<'_>) {
-
     if event.kind != "minecraft:player" || event.distance < 4.0 {
         return;
     }

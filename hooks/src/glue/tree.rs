@@ -129,7 +129,6 @@ fn rooted(level: &dyn LevelHost, pos: BlockPos) -> bool {
 struct Sapling(Blocks);
 
 impl Sapling {
-
     fn grow(&self, level: &mut dyn LevelWriteHost, pos: BlockPos, odds: i32) {
         let Some(mut random) = level.random() else {
             return;
@@ -151,7 +150,6 @@ impl Sapling {
 
 #[mod_api::horizon_part]
 impl BlockPart for Sapling {
-
     fn random_tick(&self, level: &mut dyn LevelWriteHost, event: &mut RandomTickEvent) -> Flow {
         let BlockPos { x, y, z } = event.pos;
         if !rooted(level, event.pos) {
@@ -201,7 +199,6 @@ struct New<'a> {
 
 impl New<'_> {
     fn id(&mut self, pos: [i32; 3]) -> String {
-
         if !self.world.ensure_can_write(pos) {
             return String::new();
         }

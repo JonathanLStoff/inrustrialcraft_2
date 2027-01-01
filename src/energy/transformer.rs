@@ -11,7 +11,6 @@ pub enum Kind {
 }
 
 impl Kind {
-
     pub const fn low(self) -> i32 {
         match self {
             Self::Lv => 32,
@@ -55,7 +54,6 @@ pub struct Transformer {
 }
 
 impl Transformer {
-
     pub fn max_safe_input(&self, kind: Kind) -> i32 {
         if self.powered {
             kind.low()

@@ -24,7 +24,6 @@ pub enum Mode {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Shot {
-
     pub range: f32,
     pub power: f32,
 
@@ -47,7 +46,6 @@ const fn plain(power: f32) -> Shot {
 }
 
 impl Mode {
-
     pub fn from_setting(setting: u8) -> Mode {
         match setting % 7 {
             0 => Mode::Mining,
@@ -177,19 +175,14 @@ pub struct BlockHit {
 pub enum Effect {
     Nothing,
 
-    Explode {
-        strength: f32,
-    },
+    Explode { strength: f32 },
 
-    Entity {
-        damage: i32,
-    },
+    Entity { damage: i32 },
     Block(BlockBreak),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BlockBreak {
-
     pub remove: bool,
 
     pub drop_loot: bool,
@@ -220,7 +213,6 @@ pub struct Beam {
 }
 
 impl Beam {
-
     pub fn new(shot: Shot) -> Beam {
         Beam {
             range: shot.range,
@@ -297,7 +289,6 @@ impl Beam {
             notify: block.notify,
         };
         if block.notify {
-
         } else if self.smelt && block.leaves {
             out.drop_loot = false;
         } else if self.smelt && !block.smelted.is_empty() {
@@ -314,7 +305,6 @@ impl Beam {
             }
         }
         if out.remove {
-
             out.fire = rng(10) == 0 && block.flammable;
         }
         self.block_breaks -= 1;

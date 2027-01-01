@@ -16,7 +16,6 @@ pub struct Teleporter {
 }
 
 impl Teleporter {
-
     pub fn set_target(&mut self, at: [i32; 3]) {
         self.target_set = true;
         self.target = at;
@@ -129,7 +128,6 @@ pub struct Transmitter {
 }
 
 impl Transmitter {
-
     pub fn use_on(
         &mut self,
         world: &mut dyn World,
@@ -199,7 +197,6 @@ pub struct Tesla {
 }
 
 impl Tesla {
-
     pub fn tick(&mut self, world: &mut dyn World, pos: [i32; 3], energy: &mut i32) -> bool {
         if !world.powered(pos) || *energy < SHOCK_COST {
             return false;
@@ -247,7 +244,6 @@ pub struct Magnetizer {
 }
 
 impl Magnetizer {
-
     pub fn tick(&mut self, world: &mut dyn World, pos: [i32; 3], energy: &mut i32) {
         let due = self.ticker <= 0;
         self.ticker -= 1;

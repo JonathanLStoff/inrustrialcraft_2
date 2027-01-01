@@ -496,7 +496,6 @@ fn grow_with_dependency(
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Terraformer {
-
     pub blueprint: Option<Stack>,
 
     pub last: Option<[i32; 3]>,
@@ -508,7 +507,6 @@ pub struct Terraformer {
 }
 
 impl Terraformer {
-
     pub fn tick(&mut self, world: &mut dyn World, pos: [i32; 3], energy: &mut i32) -> bool {
         let plan = self
             .blueprint

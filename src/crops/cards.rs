@@ -10,7 +10,6 @@ const GOLD_BLOCK: &str = "minecraft:gold_block";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Grow {
-
     pub below: i32,
 
     pub floor: Option<&'static str>,
@@ -58,7 +57,6 @@ pub enum Rule {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Card {
-
     pub id: i32,
 
     pub name: &'static str,
@@ -534,7 +532,6 @@ pub fn cross_ratio(a: &Card, b: &Card) -> i32 {
     }
     let mut ratio = 0;
     for (x, y) in a.stats.iter().zip(b.stats.iter()) {
-
         ratio += match (x - y).abs() {
             0 => 3,
             1 => 1,
@@ -564,7 +561,6 @@ fn at(table: &[i32], size: i32) -> i32 {
 }
 
 impl Card {
-
     pub fn described(&self) -> [String; 2] {
         let line = |from: usize| {
             let rest = self.attributes.iter().skip(from).take(2).copied();

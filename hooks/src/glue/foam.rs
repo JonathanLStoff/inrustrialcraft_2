@@ -130,7 +130,6 @@ impl ItemPart for Sprayer {
         let [x, y, z] = event.pos;
         let [dx, dy, dz] = event.face;
         let sprayed = if game.native_block(event.pos) == SCAFFOLD {
-
             spray(&mut game, event.pos, [true; 6], is_scaffold)
         } else {
             let start = [x + dx, y + dy, z + dz];

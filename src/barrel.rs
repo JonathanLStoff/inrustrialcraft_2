@@ -83,7 +83,6 @@ impl Potion {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Step {
-
     Amplify {
         potion: Potion,
         max: i32,
@@ -177,7 +176,6 @@ pub fn booze_name(value: i32) -> String {
 }
 
 pub fn can_store_in_toolbox(id: &str, max_stack: u32) -> bool {
-
     const BOXABLE: [&str; 8] = [
         SCAFFOLD,
         MINING_PIPE,
@@ -193,7 +191,6 @@ pub fn can_store_in_toolbox(id: &str, max_stack: u32) -> bool {
 }
 
 impl Barrel {
-
     pub fn from_value(value: i32) -> Self {
         let mut barrel = Self {
             kind: type_of(value),

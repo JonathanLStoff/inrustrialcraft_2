@@ -25,7 +25,6 @@ pub struct Pile<'a> {
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Room {
-
     pub input: u32,
 
     pub stock: u32,

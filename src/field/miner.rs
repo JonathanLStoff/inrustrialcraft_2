@@ -70,7 +70,6 @@ pub struct Charged {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Miner {
-
     pub mining_ticker: i32,
 
     pub target: Option<[i32; 3]>,
@@ -88,7 +87,6 @@ pub struct Miner {
 }
 
 impl Miner {
-
     fn is_operating(&self, energy: i32) -> bool {
         energy > OPERATE_ABOVE && self.can_operate()
     }
@@ -393,7 +391,6 @@ fn use_pump(world: &mut dyn World, pos: [i32; 3], kind: Liquid) {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Pump {
-
     pub charge: i32,
     pub active: bool,
 
@@ -403,7 +400,6 @@ pub struct Pump {
 }
 
 impl Pump {
-
     pub fn tick(&mut self, world: &mut dyn World, pos: [i32; 3], energy: &mut i32) -> bool {
         if *energy > 0 && !self.is_ready() {
             *energy -= TICK_EU;

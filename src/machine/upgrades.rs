@@ -9,7 +9,6 @@ pub struct Counts {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Rates {
-
     pub eu_per_tick: i32,
 
     pub length: i32,

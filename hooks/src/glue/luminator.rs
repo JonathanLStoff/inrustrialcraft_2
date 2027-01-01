@@ -23,7 +23,6 @@ struct LuminatorBlock;
 
 #[mod_api::horizon_part]
 impl BlockPart for LuminatorBlock {
-
     fn state_for_placement(
         &self,
         level: &dyn LevelHost,

@@ -20,7 +20,6 @@ struct Known {
 
 #[derive(Default)]
 struct Net {
-
     changes: u64,
     known: HashMap<(DimensionKey, Pos), Known>,
 
@@ -139,7 +138,6 @@ pub fn emit(game: &mut Game, from: Pos, sides: &[Direction], packet: i32) -> i32
     });
     let mut seed = now as u64 ^ (from[0] as u64) << 40 ^ (from[2] as u64) << 20 ^ from[1] as u64;
     let below = |n: usize| {
-
         seed = seed.wrapping_add(0x9E37_79B9_7F4A_7C15);
         let mixed = (seed ^ seed >> 30).wrapping_mul(0xBF58_476D_1CE4_E5B9);
         (mixed >> 33) as usize % n.max(1)

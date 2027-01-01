@@ -142,7 +142,6 @@ impl MenuPart for Analyzer {
     }
 
     fn menu_screen_draw(&self, host: &dyn ClientHost, event: &mut MenuScreenDrawEvent<'_>) {
-
         let size = [kit::SIZE[0], kit::SIZE[1] + 58.0];
         let mut page = Page::new(
             event.draw,

@@ -10,7 +10,6 @@ const ACTION_COST: i32 = 10;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Feed {
-
     pub fertilizer: bool,
 
     pub cell_water: i32,
@@ -27,7 +26,6 @@ pub struct Step {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Inject {
-
     Explode,
 
     Accepted { returned: i32 },
@@ -54,7 +52,6 @@ impl Default for Matron {
 }
 
 impl Matron {
-
     pub fn inject(&mut self, offered: i32) -> Inject {
         if offered > MAX_INPUT {
             return Inject::Explode;

@@ -204,7 +204,6 @@ impl Slots<'_, '_> {
 }
 
 impl Slots<'_, '_> {
-
     fn water_pump(&mut self) -> Option<[i32; 3]> {
         if self.kind != Kind::Compressor {
             return None;

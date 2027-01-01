@@ -6,7 +6,6 @@ use crate::energy::Buffer;
 use crate::Stack;
 
 pub trait Work {
-
     fn can_operate(&mut self) -> bool;
 
     fn operate(&mut self);
@@ -16,7 +15,6 @@ pub trait Work {
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Done {
-
     pub active_changed: bool,
 
     pub inventory_changed: bool,
@@ -27,7 +25,6 @@ pub struct Done {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Machine {
-
     pub progress: i32,
 
     pub active: bool,
@@ -36,7 +33,6 @@ pub struct Machine {
 }
 
 impl Machine {
-
     pub fn apply_rates(&mut self, kind: Kind, rates: &Rates) {
         let old = if self.length > 0 {
             self.length

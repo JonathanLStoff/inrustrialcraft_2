@@ -15,7 +15,6 @@ pub enum Saber {
 }
 
 impl Saber {
-
     pub fn right_click(self, charge: i32) -> Saber {
         match self {
             Saber::On => Saber::Off,
@@ -91,7 +90,6 @@ pub enum Slot {
 }
 
 impl Slot {
-
     pub fn base_ratio(self) -> f32 {
         match self {
             Slot::Helmet => 0.15,
@@ -109,7 +107,6 @@ pub enum Suit {
 }
 
 impl Suit {
-
     pub fn energy_per_damage(self) -> i32 {
         match self {
             Suit::Nano => 800,
@@ -133,7 +130,6 @@ pub struct Piece {
 }
 
 impl Piece {
-
     pub fn from_id(item_id: &str) -> Option<Piece> {
         let name = item_id.strip_prefix("inrustrialcraft_2:")?;
         let (suit, part) = match name.split_once('_') {
@@ -224,7 +220,6 @@ pub enum Source {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Protection {
-
     pub ratio: f32,
 
     pub priority: i32,

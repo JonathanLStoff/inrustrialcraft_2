@@ -73,7 +73,6 @@ impl Kind {
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Around {
-
     pub water_blocks: i32,
 
     pub sun_visible: bool,
@@ -91,14 +90,12 @@ pub struct Around {
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Fuel {
-
     pub amount: i32,
 
     pub rate: Option<i32>,
 }
 
 pub trait Work {
-
     fn burn(&mut self) -> Fuel;
 
     fn charge(&mut self, available: i32, tier: i32) -> i32;
@@ -108,7 +105,6 @@ pub trait Work {
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Done {
-
     pub active_changed: bool,
 
     pub broke: bool,
@@ -121,7 +117,6 @@ pub struct Done {
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Generator {
-
     pub fuel: i32,
 
     pub energy: i32,
@@ -150,7 +145,6 @@ pub struct Generator {
 }
 
 impl Generator {
-
     pub fn looks(&self, kind: Kind) -> bool {
         match kind {
             Kind::SolarPanel | Kind::WindMill => self.ticker % 128 == 0,

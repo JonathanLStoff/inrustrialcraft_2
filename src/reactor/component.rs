@@ -38,7 +38,6 @@ pub enum Kind {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Numbers {
-
     pub cells: i32,
 
     pub heat_storage: i32,
@@ -277,7 +276,6 @@ const TABLE: [(Kind, &str, Numbers); 26] = [
 ];
 
 impl Kind {
-
     pub fn all() -> impl Iterator<Item = Kind> {
         TABLE.iter().map(|row| row.0)
     }
@@ -314,7 +312,6 @@ pub struct Slot {
 }
 
 impl Slot {
-
     pub fn new(kind: Kind) -> Slot {
         Slot {
             kind,
@@ -484,13 +481,11 @@ fn apply(grid: &mut Grid, x: i32, y: i32, next: Next) {
 
 fn accept_pulse(slot: &Slot, reactor_heat: i32) -> Option<Pulse> {
     if is_uranium(slot.kind) {
-
         Some(Pulse {
             added_output: 1,
             next: Next::Set(*slot),
         })
     } else if slot.kind == Kind::IsotopeCell {
-
         let level = slot.damage - 1 - reactor_heat / 3000;
         let next = if level <= 0 {
             Next::Set(Slot::new(Kind::ReEnriched))
@@ -502,7 +497,6 @@ fn accept_pulse(slot: &Slot, reactor_heat: i32) -> Option<Pulse> {
             next,
         })
     } else if is_reflector(slot.kind) {
-
         let next = if slot.damage + 1 >= slot.kind.numbers().max_damage {
             Next::Remove
         } else {
@@ -573,7 +567,6 @@ pub fn process_chamber(
         slot.kind,
         Kind::PlatingBasic | Kind::PlatingHeat | Kind::PlatingExplosive
     ) {
-
         reactor.max_heat += n.max_heat_add;
         reactor.heat_effect_modifier *= n.effect;
     } else if slot.kind == Kind::Heatpack {

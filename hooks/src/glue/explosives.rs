@@ -18,6 +18,7 @@ const COORDS: &str = "coords";
 
 const THROWN: i16 = 100;
 const LIT: i16 = 5;
+const UP: u8 = 1;
 
 static CHECK: Mutex<Vec<(LevelDimension, [i32; 3])>> = Mutex::new(Vec::new());
 
@@ -53,6 +54,8 @@ pub fn register(r: &mut dyn Registrar) {
         let item = r.item_key(&format!("inrustrialcraft_2:{name}"));
         r.item_part(item, Dynamite { sticky });
     }
+    let lit = [ITNT, NUKE, STICK].map(String::from);
+    rekkit_hooks::lit::register(r, "inrustrialcraft_2:lit", lit);
     let remote = r.item_key("inrustrialcraft_2:dynamite_o_mote");
     r.item_part(remote, Remote);
 }
@@ -71,7 +74,9 @@ fn summon(game: &mut Game, tag: &str, at: [f64; 3], motion: [f64; 3], fuse: i16,
     nbt.insert("explosion_power".into(), Tag::Float(1.0_f32.to_bits()));
     nbt.insert("Tags".into(), Tag::List(vec![Tag::String(tag.into())]));
     let dimension = game.host.dimension();
-    game.host.summon(dimension, TNT, at, nbt);
+    if let Some(entity) = game.host.summon(dimension, TNT, at, nbt) {
+        rekkit_hooks::lit::tell(game.host, entity, looks, UP, fuse.max(0) as u32);
+    }
 }
 
 fn light(game: &mut Game, pos: [i32; 3], fuse: Option<i16>) {

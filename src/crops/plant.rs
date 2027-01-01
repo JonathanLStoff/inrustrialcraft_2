@@ -26,10 +26,11 @@ pub fn roll(rng: Rng<'_>, n: u32) -> i32 {
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub enum Cell {
-
     Crop(Plant),
 
-    Air { ground: String },
+    Air {
+        ground: String,
+    },
 
     #[default]
     Other,
@@ -37,7 +38,6 @@ pub enum Cell {
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Around {
-
     pub light: i32,
 
     pub below_meta: i32,
@@ -67,7 +67,6 @@ pub enum Entity {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Spread {
-
     Crop { side: usize, plant: Plant },
 
     Ground { side: usize },
@@ -88,7 +87,6 @@ pub struct Click {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Plant {
-
     pub card: Option<String>,
     pub size: i32,
 
@@ -134,7 +132,6 @@ impl Default for Plant {
 }
 
 impl Plant {
-
     pub fn card(&self) -> Option<&'static Card> {
         self.card.as_deref().and_then(cards::card)
     }
@@ -255,7 +252,6 @@ impl Plant {
 
         if let Some(card) = self.card() {
             if self.grows(card, env) {
-
                 let before = self.growth_points;
                 let rate = self.growth_rate(card, rng);
                 self.growth_points = before + rate;

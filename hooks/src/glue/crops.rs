@@ -317,7 +317,6 @@ struct SeedBag;
 
 #[mod_api::horizon_part]
 impl ItemPart for SeedBag {
-
     fn item_name(&self, _: &dyn Host, event: &mut ItemNameEvent<'_>) {
         let Some(seed) = seed_of(event.stack) else {
             return;
@@ -334,7 +333,7 @@ impl ItemPart for SeedBag {
     fn tooltip(&self, _: &dyn ClientHost, event: &mut TooltipEvent<'_>) {
         if let Some(seed) = seed_of(event.stack) {
             for line in seeds::tooltip(&seed) {
-                event.lines.push((Text::literal(line), 0xAA_AAAA));
+                event.lines.push((Text::literal(line), 0xFFAA_AAAA));
             }
         }
     }

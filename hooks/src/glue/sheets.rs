@@ -73,7 +73,6 @@ struct Rubber;
 
 #[mod_api::horizon_part]
 impl BlockPart for Rubber {
-
     fn can_survive(&self, level: &dyn LevelHost, event: &mut CanSurviveEvent) -> Option<bool> {
         let pos = [event.pos.x, event.pos.y, event.pos.z];
         let holds = |side: &[i32; 3]| {

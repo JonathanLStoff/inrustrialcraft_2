@@ -246,7 +246,6 @@ pub fn paint_sheep(
 }
 
 impl Painter {
-
     fn wear(&self, game: &mut Game, refill: bool) {
         if game.is_creative() {
             return;
@@ -269,7 +268,6 @@ struct Wood;
 
 #[mod_api::horizon_part]
 impl BlockPart for Wood {
-
     fn random_tick(&self, level: &mut dyn LevelWriteHost, event: &mut RandomTickEvent) -> Flow {
         let hole = level.state_property(event.state, "hole");
         let Some(side) = hole.and_then(|hole| hole.strip_prefix("dry_")) else {

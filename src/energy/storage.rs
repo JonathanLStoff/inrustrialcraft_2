@@ -11,7 +11,6 @@ pub enum Kind {
 }
 
 impl Kind {
-
     pub const fn tier(self) -> i32 {
         match self {
             Self::BatBox => 1,
@@ -58,7 +57,6 @@ pub enum RedstoneMode {
 }
 
 impl RedstoneMode {
-
     pub const fn next(self) -> Self {
         match self {
             Self::Nothing => Self::EmitIfFull,
@@ -105,7 +103,6 @@ impl Default for Storage {
 }
 
 impl Storage {
-
     pub fn buffer(&self, kind: Kind) -> Buffer {
         Buffer {
             energy: self.energy,

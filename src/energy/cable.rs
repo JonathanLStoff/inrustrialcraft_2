@@ -19,7 +19,6 @@ pub enum Kind {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Numbers {
-
     pub loss: f64,
 
     pub thickness: u8,
@@ -70,7 +69,6 @@ impl Kind {
     }
 
     pub const fn numbers(self) -> Numbers {
-
         const SAFE: i32 = 9001;
         let (loss, thickness, insulation, melts_at) = match self {
             Self::Copper => (0.2, 6, 32, 33),

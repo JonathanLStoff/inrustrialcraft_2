@@ -113,7 +113,6 @@ struct ElectrolyzerSlots<'a, 'b> {
 
 impl ElectrolyzerWork for ElectrolyzerSlots<'_, '_> {
     fn neighbour(&mut self) -> Option<Neighbour> {
-
         for offset in NEIGHBOURS {
             let at = [0, 1, 2].map(|i| self.pos[i] + offset[i]);
             let Some(kind) = Storage::from_id(&self.game.native_block(at)) else {

@@ -88,7 +88,6 @@ pub struct Stride {
 
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct StrideTick {
-
     pub eu: i32,
 
     pub push: f64,
@@ -154,7 +153,6 @@ pub struct Airborne {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Leap {
-
     pub eu: i32,
 
     pub lift: f64,
@@ -179,7 +177,6 @@ pub fn quantum_leap(state: &mut Jump, charge: i32, a: &Airborne) -> Leap {
         out.lift = state.charge * 0.3;
         state.charge *= 0.75;
     } else if a.motion_y >= 0.0 && !a.in_water && !(a.jump && a.boost) && state.charge < 1.0 {
-
         state.charge = 0.0;
     }
     out
@@ -224,7 +221,6 @@ pub struct Flight {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Thrust {
-
     pub fuel: i32,
 
     pub push: f64,

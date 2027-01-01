@@ -7,7 +7,6 @@ use crate::energy::{Buffer, Injected};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Done {
-
     pub active: bool,
 
     pub active_changed: bool,
@@ -33,7 +32,6 @@ pub enum Sound {
 }
 
 impl State {
-
     pub fn sound(self) -> Sound {
         match self {
             Self::Idle => Sound::Stop,
@@ -67,7 +65,6 @@ pub fn fabricator_side_slots(side: Direction) -> Range<usize> {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Fabricator {
-
     pub scrap: i32,
 
     pub state: State,
@@ -76,7 +73,6 @@ pub struct Fabricator {
 }
 
 pub trait FabricatorWork {
-
     fn amplify(&mut self) -> Option<i32>;
 
     fn output_room(&self) -> bool;
@@ -85,7 +81,6 @@ pub trait FabricatorWork {
 }
 
 impl Fabricator {
-
     pub fn tick(
         &mut self,
         buffer: &mut Buffer,
@@ -174,12 +169,10 @@ pub struct Neighbour {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Electrolyzer {
-
     pub active: bool,
 }
 
 pub trait ElectrolyzerWork {
-
     fn neighbour(&mut self) -> Option<Neighbour>;
 
     fn set_neighbour_energy(&mut self, energy: i32);
@@ -202,7 +195,6 @@ pub fn process_rate(tier: i32) -> i32 {
 }
 
 impl Electrolyzer {
-
     pub fn tick(&mut self, buffer: &mut Buffer, work: &mut dyn ElectrolyzerWork) -> Done {
         let Some(mut mfe) = work.neighbour() else {
             return Done {

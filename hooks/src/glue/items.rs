@@ -85,7 +85,7 @@ pub fn lines(host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>) {
     if let Some(spec) = electric_item::spec(&id) {
         let charge = kit::charge_of(event.stack);
         let line = Text::literal(format!("{charge}/{} EU", spec.max_charge));
-        event.lines.push((line, 0xAA_AAAA));
+        event.lines.push((line, 0xFFAA_AAAA));
     }
 }
 

@@ -117,7 +117,6 @@ impl BlockEntityPart for GeneratorBlock {
         let mut page = Page::new(event.draw, event.origin, texture, kit::SIZE);
         match self.0 {
             Kind::Generator => {
-
                 if first > 0 {
                     let flame = first as f32 - 1.0;
                     page.part(

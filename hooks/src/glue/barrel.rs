@@ -112,7 +112,6 @@ struct BarrelBlock;
 
 #[mod_api::horizon_part]
 impl BlockPart for BarrelBlock {
-
     fn use_item_on(
         &self,
         host: &mut dyn ServerHost,
@@ -283,7 +282,6 @@ struct Mug;
 
 #[mod_api::horizon_part]
 impl ItemPart for Mug {
-
     fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult> {
         let HostSide::Server(host) = host else {
             return None;
