@@ -6,7 +6,7 @@ summary = "EU generators, cables, ore-doubling machines, nuclear reactors, crops
 description = """
 # InrustrialCraft 2
 
-Based on [IndustrialCraft 2](https://www.industrial-craft.net) by Alblaka, Player, alexthesax, Elementalist, RichardG, Feanturi, tahu44 and Lurch1985. Contributions by many people. The original was read, decompiled, to learn how it behaves. The textures are new pictures.
+Based on [IndustrialCraft 2](https://www.industrial-craft.net) by Alblaka, Player, alexthesax, Elementalist, RichardG, Feanturi, tahu44 and Lurch1985. Contributions by many people.
 
 ## Features
 - **EU Power Network**: Generators (coal, geothermal, solar, wind, water, nuclear), tiered cables and transformers (LV/MV/HV/EV), BatBox, MFE, and MFSU storage.

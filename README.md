@@ -1,7 +1,5 @@
 # InrustrialCraft 2
 
-Based on [IndustrialCraft 2](https://www.industrial-craft.net) by Alblaka, Player, alexthesax, Elementalist, RichardG, Feanturi, tahu44 and Lurch1985. Contributions by many people. The original was read, decompiled, to learn how it behaves. The textures are new pictures.
-
 ## Features
 - **EU Power Network**: Generators (coal, geothermal, solar, wind, water, nuclear), tiered cables and transformers (LV/MV/HV/EV), BatBox, MFE, and MFSU storage.
 - **Industrial Processing & Farming**: Macerator, Electric Furnace, Extractor, Compressor, Recycler, Mass Fabricator, Terraformer, and IC2-style cross-breeding crops.
