@@ -19,6 +19,10 @@ Clean-room Rust implementation for the Horizon engine inspired by classic **Indu
 
 Install `inrustrialcraft_2` from the **Horizon Launcher** Mods browser or download the latest `.hmod` release from [Releases](https://github.com/JonathanLStoff/inrustrialcraft_2/releases/latest) and place it in `horizon-native-mods/`.
 
+## Original Mod
+
+Based on [IndustrialCraft 2](https://www.industrial-craft.net) by Alblaka, Player, alexthesax, Elementalist, RichardG, Feanturi, tahu44 and Lurch1985. Contributions by many people.
+
 ## Contributors
 
 - **Jonathan Stoff** ([@JonathanLStoff](https://github.com/JonathanLStoff))
