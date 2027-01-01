@@ -360,7 +360,7 @@ impl ItemPart for Remote {
         } else if id == LINKED {
             let Some(at) = linked.iter().position(|&place| place == pos) else {
                 game.native_chat(
-                    "This dynamite stick is not linked to this remote, cannot unlink.",
+                    "Another detonator controls that stick.",
                 );
                 return game.answer();
             };

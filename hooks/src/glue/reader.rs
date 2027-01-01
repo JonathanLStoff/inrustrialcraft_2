@@ -82,13 +82,13 @@ fn measure(game: &mut Game, stack: &ItemStack, pos: [i32; 3]) -> bool {
             let sunken = (totals.sunken - last.totals.sunken) as f64 / period;
             let emitted = (totals.emitted - last.totals.emitted) as f64 / period;
             format!(
-                "Measured power [EU/t]: {} in {} out {} gain (avg. over {ticks} ticks)",
+                "EU per tick here: +{} taken, -{} given, {} net ({ticks}-tick mean)",
                 shown(sunken),
                 shown(emitted),
                 shown(sunken - emitted)
             )
         }
-        _ => "Starting new measurement".to_string(),
+        _ => "Meter reset. Click again for a reading.".to_string(),
     };
     game.native_chat(&message);
     items::change_held(game, |item| store(item, pos, now, totals));

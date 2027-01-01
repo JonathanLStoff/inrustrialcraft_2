@@ -157,7 +157,7 @@ pub fn rum_time(amount: i32) -> i32 {
 
 pub fn barrel_name(value: i32) -> String {
     match amount_of(value) {
-        0 => "Empty Booze Barrel".to_string(),
+        0 => "Barrel, nothing brewing".to_string(),
         litres => format!("{litres}L Booze Barrel"),
     }
 }

@@ -143,11 +143,11 @@ impl Transmitter {
         let message = if !self.target_set {
             self.target_set = true;
             self.target = at;
-            "Frequency Transmitter linked to Teleporter."
+            "First pad stored. Now click the second one."
         } else if at == self.target {
-            "Can't link Teleporter to itself."
+            "That is the pad you stored. Pick another."
         } else if here.target_set && here.target == self.target {
-            "Teleportation link unchanged."
+            "These two pads already share a route."
         } else {
             here.set_target(self.target);
             world.set_teleporter(at, here);
@@ -158,7 +158,7 @@ impl Transmitter {
                     world.set_teleporter(self.target, far);
                 }
             }
-            "Teleportation link established."
+            "Route opened: you can beam between both pads."
         };
         world.chat(player, message);
         Some(message)
@@ -169,7 +169,7 @@ impl Transmitter {
             return None;
         }
         self.target_set = false;
-        let message = "Frequency Transmitter unlinked";
+        let message = "Stored pad forgotten.";
         world.chat(player, message);
         Some(message)
     }

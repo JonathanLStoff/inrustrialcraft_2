@@ -72,12 +72,12 @@ impl RedstoneMode {
 
     pub const fn text(self) -> &'static str {
         match self {
-            Self::Nothing => "Redstone Behavior: Nothing",
-            Self::EmitIfFull => "Redstone Behavior: Emit if full",
-            Self::EmitIfPartial => "Redstone Behavior: Emit if partially filled",
-            Self::EmitIfEmpty => "Redstone Behavior: Emit if empty",
-            Self::NoOutput => "Redstone Behavior: Do not output energy",
-            Self::NoOutputUnlessFull => "Redstone Behavior: Do not output energy unless full",
+            Self::Nothing => "Redstone: ignored",
+            Self::EmitIfFull => "Redstone: signals when full",
+            Self::EmitIfPartial => "Redstone: signals while part full",
+            Self::EmitIfEmpty => "Redstone: signals when drained",
+            Self::NoOutput => "Redstone: a signal stops the output",
+            Self::NoOutputUnlessFull => "Redstone: holds its power until full",
         }
     }
 }

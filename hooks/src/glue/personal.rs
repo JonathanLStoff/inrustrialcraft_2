@@ -183,7 +183,7 @@ impl BlockPart for PersonalBlock {
             mine
         })?;
         if !owner && !operator && matches!(self.0, Kind::Safe) {
-            game.native_chat(&format!("This {} belongs to someone else.", self.0.title()));
+            game.native_chat(&format!("Hands off: another player owns this {}.", self.0.title()));
             return Some(InteractionResult::Success);
         }
         let opened = game.open_menu(pos, player);

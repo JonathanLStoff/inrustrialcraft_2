@@ -4,7 +4,7 @@ pub const EXPLOSION_STRENGTH: f32 = 5.0;
 
 pub const HORIZONTAL_EU: i32 = 3000;
 
-pub const STEEP_MESSAGE: &str = "Mining laser aiming angle too steep";
+pub const STEEP_MESSAGE: &str = "Aim the laser flatter for this mode";
 
 pub const UNLIMITED: f32 = f32::MAX;
 

@@ -143,7 +143,7 @@ struct TinCan;
 impl ItemPart for TinCan {
     fn tooltip(&self, _: &dyn ClientHost, event: &mut TooltipEvent<'_>) {
         if (1..=3).contains(&can_kind(event.stack)) {
-            let line = Text::literal("This looks bad...");
+            let line = Text::literal("Smells past its date");
             event.lines.push((line, 0xAA_AAAA));
         }
     }

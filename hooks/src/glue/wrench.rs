@@ -77,7 +77,7 @@ impl BlockPart for Wrenched {
         }
         let pos = event.click.pos;
         if !super::personal::may_take(&mut game, pos, event.click.player) {
-            game.native_chat("This block belongs to someone else.");
+            game.native_chat("Hands off: another player owns this.");
             return Some(InteractionResult::Success);
         }
         if self.name == "personal_safe" && game.item_slots(pos).iter().any(Option::is_some) {
@@ -120,7 +120,7 @@ impl Wrenched {
         let sure = lossless && self.rate < 1.0;
         if !wear(game, id, if sure { LOSSLESS } else { REMOVE }) {
             if sure {
-                game.native_chat("Not enough energy for lossless wrench operation");
+                game.native_chat("Too little charge to take this out whole");
             }
             return false;
         }

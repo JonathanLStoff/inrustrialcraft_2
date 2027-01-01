@@ -200,9 +200,9 @@ pub fn jet_toggle(jet: &mut Jet, jump: bool, mode_key: bool) -> Option<&'static 
     jet.hover = !jet.hover;
     jet.toggle_timer = 10;
     Some(if jet.hover {
-        "Hover Mode enabled."
+        "Jetpack: holding height"
     } else {
-        "Hover Mode disabled."
+        "Jetpack: free flight"
     })
 }
 
