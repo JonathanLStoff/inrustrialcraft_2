@@ -1,6 +1,6 @@
 # InrustrialCraft 2
 
-Clean-room Rust implementation for the Horizon engine inspired by classic **IndustrialCraft 2** (originally by Alblaka and the IC2 team). Written from scratch in Rust with newly created original assets — contains no code, textures, models, sounds, icons, or language files from the original Java mod or Minecraft.
+Rust implementation for the Horizon engine inspired by classic **IndustrialCraft 2** (originally by Alblaka and the IC2 team). The original was read, decompiled, to learn how it behaves, and the Rust code was written from a description of that behaviour. The textures are new pictures.
 
 ## Features
 - **EU Power Network**: Generators (coal, geothermal, solar, wind, water, nuclear), tiered cables and transformers (LV/MV/HV/EV), BatBox, MFE, and MFSU storage.
