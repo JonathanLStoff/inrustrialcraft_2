@@ -3,7 +3,7 @@
 
 id = "inrustrialcraft_2"
 name = "InrustrialCraft 2"
-version = "0.1.5"
+version = "0.1.6"
 description = "InrustrialCraft 2's generators, cables, machines, nuclear reactor, power tools and armor."
 authors = ["Jonathan Stoff (@JonathanLStoff)", "Rekkit Contributors"]
 api = "0.2"
