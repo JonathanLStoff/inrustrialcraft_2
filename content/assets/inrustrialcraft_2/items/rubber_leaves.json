@@ -1,6 +1,12 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "inrustrialcraft_2:item/rubber_leaves"
+    "model": "inrustrialcraft_2:item/rubber_leaves",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -8345771
+      }
+    ]
   }
 }

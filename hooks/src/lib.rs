@@ -8,6 +8,14 @@ pub struct IndustrialCraft;
 
 #[mod_api::horizon_mod]
 impl mod_api::Hooks for IndustrialCraft {
+    fn register_block_tint_sources(
+        &self,
+        _: &RegistrationContext,
+        event: &mut RegisterBlockTintSourcesEvent<'_>,
+    ) {
+        glue::tree::colour_leaves(event);
+    }
+
     fn register(&self, r: &mut dyn Registrar, _: &RegistrationContext) {
         glue::register(r);
     }

@@ -268,3 +268,11 @@ impl FeatureType for Trees {
         Ok(any)
     }
 }
+
+pub fn colour_leaves(event: &mut RegisterBlockTintSourcesEvent<'_>) {
+    const BIRCH_GREEN: u32 = 0x80A755;
+    event.sources.register(
+        vec![TintLayer::Vanilla(VanillaTint::Constant(BIRCH_GREEN))],
+        vec![LEAVES.into()],
+    );
+}
